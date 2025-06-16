@@ -1,6 +1,6 @@
 # This is the wiki for _Midvatten plugin for QGIS_!
 
-NOTE: This is as of 2025-05-16 the official and maintained repository for the Midvatten plugin. The previous repository is no longer maintained (https://github.com/jkall/qgis-midvatten-plugin).
+NOTE: This is as of 2025-05-16 the official and maintained repository for the Midvatten plugin (forked from https://github.com/jkall/qgis-midvatten-plugin).
 
 The plugin is intended to be a toolset that makes [QGIS](http://www.qgis.org/) an interface for editing/viewing hydrogeological observational data (drillings, water levels, seismic data etc). Observational data is stored in a spatial-enabled [SQLite](http://www.sqlite.org/) database (i.e. [spatialite](http://www.gaia-gis.it/gaia-sins/)) or a PostgreSQL database with PostGIS extension.
 
