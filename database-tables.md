@@ -1,12 +1,139 @@
 
-In each Midvatten database there is a metadata table named "about_db" which describes all the database tables with column names and descriptions. 
+In each Midvatten database there is a metadata table named "about_db" which describes all the database tables with column names and descriptions.
+
+## New tables in v2.0 (promoted to standard schema)
+
+### w_logger_series — Logger deployment series
+
+Groups logger time series rows in `w_levels_logger` so that batch-level metadata (source, instrument serial) is stored once per import instead of repeated per row.
+
+| Column | Type | Description |
+|---|---|---|
+| id | INTEGER (auto) | Primary key |
+| obsid | text NOT NULL | Links to obs_points.obsid |
+| source | text | Free-text provenance (moved from w_levels_logger.source) |
+| instrument | text | Instrument description or serial number |
+| description | text | Short description (e.g. filename or logger position) |
+| comment | text | Longer free-form notes |
+
+### screen — Well screen intervals
+
+Stores structured screen/filter intervals for observation wells.
+
+| Column | Type | Description |
+|---|---|---|
+| id | INTEGER (auto) | Primary key |
+| obsid | text NOT NULL | Links to obs_points.obsid |
+| screenid | integer NOT NULL | Screen sequence number per obsid (unique with obsid) |
+| depthtop | double | Top of the screen, m below ground surface |
+| depthbot | double | Bottom of the screen, m below ground surface |
+| screenshort | text | Short code for style lookup in zz_screen_plots |
+| screen | text | Full free-text description of the screen type |
+| comment | text | Additional notes |
+
+### zz_screen_plots — Screen plot style data domain
+
+Lookup table for screen visualization styles in the Section Plot.
+
+| Column | Type | Description |
+|---|---|---|
+| screenshort | text NOT NULL | Primary key; matches screen.screenshort |
+| color_mplot | text | matplotlib fill color (`'none'` for transparent) |
+| edgecolor_mplot | text | matplotlib border and hatch color (typically `'black'`) |
+| hatch_mplot | text | matplotlib hatch pattern (e.g. `'///'`, `'|||'`, `'xx'`) |
+| linewidth_mplot | double | matplotlib border line width |
+
+### tem_data — TEM2Go inversion model data
+
+Stores TEM geophysical inversion model results per obs_line. Visualised as colour-mapped cross-sections in the Section Plot.
+
+| Column | Type | Description |
+|---|---|---|
+| id | INTEGER (auto) | Primary key |
+| obsid | text NOT NULL | Links to obs_lines.obsid |
+| inversion_name | text NOT NULL | Name of the inversion model |
+| length | double NOT NULL | Distance along the section line (m) |
+| elevation | double | Elevation of the top layer (m a.s.l.) |
+| data_fit | double | Data fit value for the model at this position |
+| doi | double | Depth of investigation — data below this depth is unreliable |
+| thickness | text | JSON-like string list of layer thicknesses (m), e.g. `[1.0, 4.0, 5.0]` |
+| resistivity | text | JSON-like string list of layer resistivities (Ω·m), e.g. `[29.5, 150.4, 1001.6]` |
+| comment | text | Additional notes |
+
+### profile_images — Background images for Section Plot
+
+Stores metadata for background images (e.g. geophysical interpretation cross-sections) to be rendered in the Section Plot.
+
+| Column | Type | Description |
+|---|---|---|
+| id | INTEGER (auto) | Primary key |
+| obsid | text NOT NULL | Links to obs_lines.obsid |
+| alias | text NOT NULL | Display name used to select the image in Section Plot settings |
+| path | text NOT NULL | File path to the image |
+| clip_left_right_top_bottom | text | Optional pixel crop values as a list, e.g. `[54, 2052, 38, 589]` |
+| extent_left_right_top_bottom | text NOT NULL | Image extent in metres relative to the section line, e.g. `[0.0, 500.0, 40.0, -60.0]` (left, right, top elevation, bottom elevation) |
+| source | text | Reference (report or data source) |
+| comment | text | Additional notes |
+
+### s_qual_lab — Soil sample laboratory analyses
+
+| Column | Type | Description |
+|---|---|---|
+| obsid | text NOT NULL | Links to obs_points.obsid |
+| depth | double | Sample depth (m) |
+| report | text NOT NULL | Lab report number |
+| project | text | Project name |
+| staff | text | Responsible staff |
+| date_time | text | Sample date/time |
+| anameth | text | Analysis method |
+| parameter | text NOT NULL | Measured parameter |
+| reading_num | double | Numeric result |
+| reading_txt | text | Text result (may include `<`, `>`) |
+| unit | text | Unit |
+| comment | text | Comment |
+
+### w_qual_logger — Water quality from logger measurements
+
+| Column | Type | Description |
+|---|---|---|
+| obsid | text NOT NULL | Links to obs_points.obsid |
+| date_time | text NOT NULL | Measurement date/time |
+| instrument | text | Instrument ID |
+| parameter | text NOT NULL | Measured parameter |
+| reading_num | double | Numeric value |
+| unit | text | Unit |
+| comment | text | Comment |
+
+### spatial_history — Spatial history for obs_points
+
+Records positional and elevation history for observation points over time.
+
+| Column | Type | Description |
+|---|---|---|
+| id | INTEGER (auto) | Primary key |
+| obsid | text NOT NULL | Links to obs_points.obsid |
+| valid_from_date | text NOT NULL | Date from which this spatial entry is valid |
+| east | double | Eastern coordinate |
+| north | double | Northern coordinate |
+| ne_accur | double | Coordinate accuracy (m) |
+| ne_source | text | Source for the position |
+| h_toc | double | Top of casing elevation (m a.s.l.) |
+| h_tocags | double | Distance from measuring point to ground surface (m) |
+| h_gs | double | Ground surface level (m a.s.l.) |
+| h_accur | double | Elevation inaccuracy (m) |
+| h_syst | text | Reference system for elevation |
+| h_source | text | Source for the elevation measurement |
+| valid | boolean | False if this entry has been superseded by a newer measurement |
+
+---
+
+## Full table reference (from about_db)
 
 A printout of the "about_db" metadata table is found below.
 
 |tablename | columnname | description|
 |:--- | :--- | :---|
-|* | * | This db was created by Midvatten plugin Version 1.3.21, running QGIS version 2.14.12-Essen on top of SpatiaLite version 4.1.1|
-|* | * | locale:sv_SE|
+|* | * | This db was created by Midvatten plugin v2.0 |
 |about_db | * | A status log for the tables in the db|
 |about_db | tablename | Name of a table in the db
 |about_db | columnname | Name of column

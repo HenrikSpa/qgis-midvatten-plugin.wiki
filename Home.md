@@ -1,73 +1,65 @@
-# This is the wiki for _Midvatten plugin for QGIS_!
+# Midvatten plugin for QGIS
 
-NOTE: This is as of 2025-05-16 the official and maintained repository for the Midvatten plugin (forked from https://github.com/jkall/qgis-midvatten-plugin).
+> **Note:** As of 2025-05-16 this is the official and maintained repository for the Midvatten plugin (forked from https://github.com/jkall/qgis-midvatten-plugin).
 
-The plugin is intended to be a toolset that makes [QGIS](http://www.qgis.org/) an interface for editing/viewing hydrogeological observational data (drillings, water levels, seismic data etc). Observational data is stored in a spatial-enabled [SQLite](http://www.sqlite.org/) database (i.e. [spatialite](http://www.gaia-gis.it/gaia-sins/)) or a PostgreSQL database with PostGIS extension.
+The plugin is a toolset that makes [QGIS](http://www.qgis.org/) an interface for editing and viewing hydrogeological observational data (drillings, water levels, seismic data, etc.). Observational data is stored in a spatial-enabled [SQLite](http://www.sqlite.org/) database ([SpatiaLite](http://www.gaia-gis.it/gaia-sins/)) or in a PostgreSQL database with the PostGIS extension.
 
-Read about the
-[features here](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Features). Instructions for [usage](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/usage) are also found on this wiki, and so is a (somewhat outdated)  [tutorial](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Tutorial).
+Read about the [features](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Features), browse the [usage guide](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/usage), or check [installation instructions](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Installation).
 
-Some of the available features:  
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/feature_image.png)
-[(Higher res. image)](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/feature_image.png?attredirects=0)
+Some of the available features:
+![Feature overview](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/feature_image.png)
 
+---
 
-## Get help and help others
-Unfortunately we have no resources to support individual users for free, it is far beyond our resources. Instead, try to ask your questions (and give your answers) at [gis.stackexchange](http://gis.stackexchange.com/search?q=midvatten). [gis.stackexchange](http://gis.stackexchange.com/search?q=midvatten) is probably also a good place to ask questions if you are uncertain if your problem is actually related to Midvatten plugin, QGIS or some other plugin involved in your workflow.
+## Current release
 
-If you encountered a bug in Midvatten plugin, then please give a full description of your problem, including screen shots etc and report [here](https://github.com/henrikspa/qgis-midvatten-plugin/issues?state=open)
+### Version 2.0 — QGIS 3.40 and later
 
-If your problem is related to QGIS or the QGIS2threejs plugin, then use the corresponding bug trackers [here](https://hub.qgis.org/projects/quantum-gis/issues) and [here](https://github.com/minorua/Qgis2threejs/issues).
+Version 2.0 is a major release with significant new features, a refactored database schema, and support for QGIS 3.40–4.x and Qt6. **Databases from v1.x must be upgraded** — use **Midvatten → Database → Upgrade database**.
 
-More information about development of plugin is found [here](https://github.com/henrikspa/qgis-midvatten-plugin/wiki#development-of-the-plugin)
+Key additions in v2.0:
+- **Unified logger import** — DiverOffice, Levelogger, and HOBO files are imported through a single dialog. Instrument serial numbers are recorded automatically.
+- **Logger series metadata** — New `w_logger_series` table separates logger metadata from time series data.
+- **Well screen data** — New `screen` and `zz_screen_plots` tables; screen overlay in Section Plot.
+- **LoggerEditor** — Reference subplot panel, multicursor crosshair, and cartesian-product filter for reference series.
+- **Interlab4 import** — Bulk observation ID assignment; destination toggle between `w_qual_lab` and `s_qual_lab`.
+- **PostGIS schema support** — Configurable database schema for PostgreSQL deployments.
+- **Qt6 / QGIS 4.x** — Full support alongside Qt5 / QGIS 3.40+.
 
-## Current status of the plugin
+See the full [release announcements](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Release-announcements) for the complete changelog.
 
-### QGIS >= 3.34.6
+---
 
-Version 1.8.1 is now released with some new features and improvements.
+## Get help
 
-See [Version 1.8.1](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Release-announcements#version-181) changelog.
+The best place for questions is [GIS StackExchange](http://gis.stackexchange.com/search?q=midvatten).
 
-### QGIS >= 3.22.0
+Found a bug? Report it with screenshots and a description at the [issue tracker](https://github.com/henrikspa/qgis-midvatten-plugin/issues?state=open).
 
-Version 1.7.0 is now released with some new features and improvements.
+For QGIS or QGIS2threejs issues, use the [QGIS issue tracker](https://github.com/qgis/QGIS/issues) or the [QGIS2threejs tracker](https://github.com/minorua/Qgis2threejs/issues).
 
-See [Version 1.7.0](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Release-announcements#version-170) changelog.
+---
 
-### QGIS >= 3.16.0 and < 3.22.0
+## Licensing
 
-Version 1.6.10 is now released with some new features and improvements.
+Midvatten plugin is developed at [Midvatten AB](http://www.midvatten.se/?page=foretaget&lang=en) as an in-house toolset for hydrogeological observational data management. It is released under the [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) license.
 
-* Fixes bug where obs_points and obs_lines were not editable, and more.
+## Development
 
-See [Version 1.6.10](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Release-announcements#version-1610) changelog.
+The plugin is maintained to fulfill our own project needs. A [development guide](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Development-guide) is available for contributors. Contributions are welcome — feel free to fork, fix bugs, and add features.
 
-### QGIS >= 3.4.5 and < 3.16.0
+If you need a specific feature or bug fix, contact us to discuss possibilities and costs.
 
-Version 1.6.9 and below.
+---
 
-### QGIS 2.18 
+## Users on older versions
 
-A stable version is found in repository
+If you are running Midvatten plugin v1.x, see the [v1.x Legacy Documentation](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Legacy-Documentation) for the archived wiki pages.
 
-___Shortcut for Load default db-layers to qgis not working___ 
-
-The fix:
-1) Open Settings > Configure shortcuts ...
-2) Make sure the button F7 is only used for Load default db-layers to qgis. (Select other rows with F7 and press "Set none".
-
-## Licensing and conditions for using the plugin
-Midvatten plugin for QGIS is developed at [Midvatten AB](http://www.midvatten.se/?page=foretaget&lang=en), a small consultancy company, as our own toolset for working with hydrogeological observational data. We released the toolset under the terms of the GNU GPL License v2, free for you to use. 
-
-## Development of the plugin
-The plugin is developed and maintained to fulfill our own needs and completely dependent on our own projects being able to cover the development costs.
-
-There is now a short development guide if anyone wants to contribute with new features or fixes, see [development guide](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Development-guide).
-
-## Plugin development on request
-If you have a specific bug you want to be fixed or a special feature you want to add, please contact us for a discussion about possibilities and costs.
-
-Also, the documentation (primarily theses wiki pages) needs to be updated but we will need some funding to keep up with all the documentation. Contact us for a discussion on how to support.
-
-Last but not least. The plugin is released under GNU GPL v2 so please feel free to clone this github repo, fix bugs and add your own features. Contributions are welcome!
+| QGIS version | Plugin version |
+|---|---|
+| QGIS ≥ 3.40 | **v2.0** (this wiki) |
+| QGIS ≥ 3.34 | v1.8.1 |
+| QGIS ≥ 3.22 | v1.7.0 |
+| QGIS ≥ 3.16 | v1.6.10 |
+| QGIS ≥ 3.4.5 | v1.6.9 and earlier |
