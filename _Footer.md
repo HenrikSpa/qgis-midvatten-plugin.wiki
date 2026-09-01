@@ -1,0 +1,1 @@
+[Plugin repository](https://github.com/henrikspa/qgis-midvatten-plugin) · [Report an issue](https://github.com/henrikspa/qgis-midvatten-plugin/issues) · [QGIS plugin page](https://plugins.qgis.org/plugins/midvatten/) · Midvatten plugin 1.9.0

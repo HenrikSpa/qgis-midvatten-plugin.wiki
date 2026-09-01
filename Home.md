@@ -4,7 +4,7 @@
 
 The plugin is a toolset that makes [QGIS](http://www.qgis.org/) an interface for editing and viewing hydrogeological observational data (drillings, water levels, seismic data, etc.). Observational data is stored in a spatial-enabled [SQLite](http://www.sqlite.org/) database ([SpatiaLite](http://www.gaia-gis.it/gaia-sins/)) or in a PostgreSQL database with the PostGIS extension.
 
-Read about the [features](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Features), browse the [usage guide](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/usage), or check [installation instructions](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Installation).
+Browse the [[usage guide|Getting-started]], or check [[installation instructions|Installation]].
 
 Some of the available features:
 ![Feature overview](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/feature_image.png)
@@ -26,7 +26,7 @@ Key additions in 1.9.0:
 - **PostGIS schema support** — Configurable database schema for PostgreSQL deployments.
 - **Qt6 / QGIS 4.x** — Full support alongside Qt5 / QGIS 3.40+.
 
-See the full [release announcements](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Release-announcements) for the complete changelog.
+See the full [[release announcements|Release-notes]] for the complete changelog.
 
 ---
 
