@@ -45,18 +45,9 @@ QGIS will install the plugin and its Python dependencies (numpy, pandas, matplot
 
 ---
 
-## Upgrading from v1.x
+## Upgrading a 1.x database
 
-If you have an existing Midvatten v1.x database, it must be upgraded after installing v2.0:
-
-1. Open your project in QGIS with the Midvatten plugin active.
-2. Select **Midvatten → Database Management → Upgrade database**.
-3. Follow the on-screen instructions.
-
-> **Figure needed** — `images/upgrade_database_dialog.png`
-> _Show the Upgrade database dialog (or confirmation message) after selecting the menu item. Should display a message about what will be upgraded._
-
-The upgrade migrates logger metadata from `w_levels_logger` to the new `w_logger_series` table and adds the `screen` and `zz_screen_plots` tables.
+If you have an existing Midvatten 1.x database, it must be migrated once to the current schema before use with this release. For a **SpatiaLite** database, use **Midvatten → Export data from database → Export to another spatialite db** to create a new database with the current schema and migrate all data into it. For a **PostgreSQL/PostGIS** database, run the `definitions/upgrade_postgresql_ai_test.sql` script from the plugin directory against your database. (A dedicated in-app upgrade tool is planned for a future release.)
 
 ---
 

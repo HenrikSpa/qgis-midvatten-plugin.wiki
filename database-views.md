@@ -6,7 +6,7 @@ A number of predefined views exist in the Midvatten database. They are used as s
 
 ## Spatial views loaded as default layers
 
-These views are loaded by **Midvatten → Load default db-layers to QGIS** (F7):
+These views are loaded by **Midvatten → Load default db-layers to QGIS**:
 
 | View | Description |
 |---|---|

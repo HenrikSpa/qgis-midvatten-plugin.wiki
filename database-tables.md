@@ -1,7 +1,7 @@
 
 In each Midvatten database there is a metadata table named "about_db" which describes all the database tables with column names and descriptions.
 
-## New tables in v2.0 (promoted to standard schema)
+## New tables in 1.9.0 (promoted to standard schema)
 
 ### w_logger_series — Logger deployment series
 
@@ -133,7 +133,7 @@ A printout of the "about_db" metadata table is found below.
 
 |tablename | columnname | description|
 |:--- | :--- | :---|
-|* | * | This db was created by Midvatten plugin v2.0 |
+|* | * | This db was created by Midvatten plugin 1.9.0 |
 |about_db | * | A status log for the tables in the db|
 |about_db | tablename | Name of a table in the db
 |about_db | columnname | Name of column

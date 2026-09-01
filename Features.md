@@ -1,4 +1,4 @@
-# Features — Midvatten plugin v2.0
+# Features
 
 > **Figure needed** — `images/features_overview_v2.png`
 > _A composite screenshot showing several Midvatten features side by side: the QGIS map canvas with observation points, a time series plot, a section plot with well screens, and a piper diagram. Should give a visual overview of what the plugin can do._
@@ -10,9 +10,8 @@
 ## Database management
 
 - **Create SpatiaLite database** — generates a new empty SpatiaLite database with the full predefined Midvatten schema.
-- **Populate PostGIS database** — sets up a PostgreSQL/PostGIS database with the Midvatten schema, with support for configurable database schema (v2.0).
+- **Populate PostGIS database** — sets up a PostgreSQL/PostGIS database with the Midvatten schema, with support for configurable database schema.
 - **Load default layers** — loads all database layers into QGIS with predefined symbology, custom edit forms, and edit form logic.
-- **Upgrade database** — upgrades databases from older plugin versions to the current schema (required when upgrading from v1.x).
 
 ---
 
@@ -28,7 +27,7 @@ Imports CSV files or QGIS vector layers into any database table. Supports:
 - VLF and seismic data
 - Meteorological observations
 
-### Logger import (DiverOffice / Levelogger / HOBO) — v2.0
+### Logger import (DiverOffice / Levelogger / HOBO)
 A single unified import dialog for logger files from:
 - **Diver-Office** (van Essen Instruments) — including barometric pressure files (imported to `meteo` table)
 - **Levelogger** (Solinst)
@@ -37,7 +36,7 @@ A single unified import dialog for logger files from:
 Instrument serial numbers are automatically extracted and stored in `w_logger_series`.
 
 ### Interlab4 import
-Imports laboratory water quality data in Interlab4 format. v2.0 additions:
+Imports laboratory water quality data in Interlab4 format. Features:
 - **Destination toggle** — import to `w_qual_lab` or `s_qual_lab`
 - **Bulk obsid assignment** — search, fill, skip, and sort observation IDs before import
 
@@ -49,7 +48,7 @@ Imports field data from the FieldLogger and FieldForm Android/iOS apps.
 ## Export tools
 
 - **Export to CSV files** — exports selected database tables for selected features to a set of CSV files.
-- **Export to SpatiaLite database** — exports all data for selected features to a new SpatiaLite database. In v2.0, includes a progress dialog and automatic migration of logger metadata to `w_logger_series`.
+- **Export to SpatiaLite database** — exports all data for selected features to a new SpatiaLite database. Includes a progress dialog and automatic migration of logger metadata to `w_logger_series`.
 - **Export to FieldLogger format** — creates input files with observation point locations and parameter definitions for the FieldLogger/FieldForm apps.
 
 ---
@@ -57,7 +56,7 @@ Imports field data from the FieldLogger and FieldForm Android/iOS apps.
 ## Edit and calculate
 
 - **Calculate w level from manual measurements** — derives water level (m above sea level) from manual depth-to-water measurements and ground surface elevation.
-- **Edit water level logger data (LoggerEditor)** — interactive editor for time series from water level loggers. v2.0 features:
+- **Edit water level logger data (LoggerEditor)** — interactive editor for time series from water level loggers. Features:
   - Reference subplot panel showing reference series alongside logger data
   - Multicursor crosshair across all visible subplots
   - Reference series filter: one series per cartesian-product combination of selected filter values
@@ -83,19 +82,19 @@ Select a set of observation points and a profile line to generate a cross-sectio
 - Stratigraphy (geology bars with configurable colours and hatch patterns)
 - Water levels (point and line plots for selected dates)
 - Bedrock and ground surface from DEM raster layers
-- **Well screens** (v2.0) — configurable overlay style driven by `zz_screen_plots`
-- **TEM data** (v2.0) — colour-mapped resistivity cross-sections from `tem_data`, with colormap, normalisation (log/linear), and shading (nearest/gouraud) controls
-- **Profile images** (v2.0) — background geophysical images from `profile_images`, positioned by map extent with optional pixel crop and transparency
+- **Well screens** — configurable overlay style driven by `zz_screen_plots`
+- **TEM data** — colour-mapped resistivity cross-sections from `tem_data`, with colormap, normalisation (log/linear), and shading (nearest/gouraud) controls
+- **Profile images** — background geophysical images from `profile_images`, positioned by map extent with optional pixel crop and transparency
 - Seismic data (ground and bedrock values from `seismic_data`)
-- **Reverse x-axis button** (v2.0)
-- **Detach figure button** (v2.0) — float the plot in a standalone window
+- **Reverse x-axis button**
+- **Detach figure button** — float the plot in a standalone window
 - Right-click on the plot flashes the corresponding position on the section line in QGIS
 
 ### Piper Diagram
 Create Piper diagrams (water chemistry trilinear diagrams) from selected observation points.
 
 ### Custom Plots
-User-defined time series or scatter plots using matplotlib templates. v2.0 includes a style-fix dialog to repair templates across matplotlib versions.
+User-defined time series or scatter plots using matplotlib templates. Includes a style-fix dialog to repair templates across matplotlib versions.
 
 ---
 
@@ -115,5 +114,4 @@ User-defined time series or scatter plots using matplotlib templates. v2.0 inclu
 - **Load data domain tables to QGIS** — loads reference/lookup tables into QGIS as layers.
 - **Load default db-layers to QGIS** — convenience shortcut for loading all default layers.
 - **Calculate database table row counts** — reports row counts for all tables in the current database.
-- **Calculate statistics** — descriptive statistics for selected observation IDs.
 - **List of values from selected features** — extracts and lists column values from currently selected QGIS features.

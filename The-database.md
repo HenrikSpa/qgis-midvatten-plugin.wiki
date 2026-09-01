@@ -2,7 +2,7 @@
 
 The Midvatten database can be created by the plugin in two flavors:
 - **SpatiaLite** — a SQLite file with spatial extension. Recommended for single-user projects.
-- **PostgreSQL / PostGIS** — recommended for multi-user or server deployments. Configurable database schema (v2.0).
+- **PostgreSQL / PostGIS** — recommended for multi-user or server deployments. Configurable database schema.
 
 The database file can be opened and examined with any SQLite editor. [DB Browser for SQLite](https://sqlitebrowser.org/) or [Spatialite-gui](https://www.gaia-gis.it/fossil/spatialite_gui/index) are recommended.
 
@@ -54,13 +54,13 @@ erDiagram
 |---|---|
 | **w_levels** | Manual water level measurements. |
 | **w_levels_logger** | Automatic water level readings from loggers (time series). |
-| **w_logger_series** | Logger deployment series metadata (v2.0). Groups logger rows and stores instrument serial, source, and description. |
+| **w_logger_series** | Logger deployment series metadata. Groups logger rows and stores instrument serial, source, and description. |
 
 ### Well construction
 
 | Table | Description |
 |---|---|
-| **screen** | Well screen/filter intervals — depth top/bottom and screen type per obsid (v2.0). |
+| **screen** | Well screen/filter intervals — depth top/bottom and screen type per obsid. |
 | **stratigraphy** | Stratigraphy (geology) layers from drillings. |
 
 ### Water quality
@@ -84,8 +84,8 @@ erDiagram
 |---|---|
 | **seismic_data** | Interpreted data from seismic investigations (linked to obs_lines). |
 | **vlf_data** | Raw VLF (Very Low Frequency) measurement data (linked to obs_lines). |
-| **tem_data** | TEM2Go inversion model data per obs_line — visualised as colour-mapped cross-sections in the Section Plot (v2.0). |
-| **profile_images** | Background images (e.g. geophysical cross-sections) linked to obs_lines with extent and optional pixel-crop — rendered behind section plot data (v2.0). |
+| **tem_data** | TEM2Go inversion model data per obs_line — visualised as colour-mapped cross-sections in the Section Plot. |
+| **profile_images** | Background images (e.g. geophysical cross-sections) linked to obs_lines with extent and optional pixel-crop — rendered behind section plot data. |
 
 ### Environment
 
@@ -93,7 +93,7 @@ erDiagram
 |---|---|
 | **meteo** | Meteorological observations (e.g. barometric pressure from Baro-Diver loggers). |
 | **comments** | Free-text comments linked to observation points. |
-| **spatial_history** | Historical east/north/elevation entries for obs_points — records positional changes over time (v2.0). |
+| **spatial_history** | Historical east/north/elevation entries for obs_points — records positional changes over time. |
 
 ### Data domains (lookup tables)
 
@@ -103,7 +103,7 @@ erDiagram
 | **zz_stratigraphy_plots** | Plot colors and symbols for stratigraphy visualization. |
 | **zz_capacity** | Well capacity class codes and descriptions. |
 | **zz_capacity_plots** | Colors for capacity visualization. |
-| **zz_screen_plots** | Screen plot colors and hatch patterns for section plot (v2.0). |
+| **zz_screen_plots** | Screen plot colors and hatch patterns for section plot. |
 | **zz_flowtype** | Water flow type codes. |
 | **zz_meteoparam** | Meteorological parameter codes. |
 | **zz_staff** | Field staff names for import. |
@@ -118,15 +118,15 @@ erDiagram
 
 ---
 
-## Cascading deletes and renames (v2.0)
+## Cascading deletes and renames
 
-In v2.0, all foreign keys from data tables back to `obs_points` and `obs_lines` have `ON DELETE CASCADE` and `ON UPDATE CASCADE`. This has two important consequences:
+All foreign keys from data tables back to `obs_points` and `obs_lines` have `ON DELETE CASCADE` and `ON UPDATE CASCADE`. This has two important consequences:
 
 **Renaming an obsid** — if you update the `obsid` field of a row in `obs_points` or `obs_lines` (e.g. to correct a typo), the change propagates automatically to all related tables (`w_levels`, `stratigraphy`, `w_qual_lab`, `screen`, `w_logger_series`, etc.). No manual updates of child rows are needed.
 
 **Deleting an observation point or line** — deleting a row from `obs_points` or `obs_lines` **permanently deletes all related data** across every table that references it. This includes water levels, logger series, stratigraphy, water quality, screen data, comments, and more. There is no undo. Make sure the deletion is intentional before confirming.
 
-> In v1.x, attempting to delete an obs_point with related data would fail with a foreign key constraint error, protecting the data. In v2.0, the delete succeeds and takes all child rows with it.
+> In v1.x, attempting to delete an obs_point with related data would fail with a foreign key constraint error, protecting the data. In 1.9.0, the delete succeeds and takes all child rows with it.
 
 ---
 

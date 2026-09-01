@@ -1,11 +1,11 @@
-# Usage — Midvatten plugin v2.0
+# Usage
 
 Midvatten plugin usage is described in the following pages:
 
 1. [Getting started](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/1.-Getting-started) — Create a database, load default layers, add observation points
 
 2. [Import data](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/2.-Import-data) — General CSV import, logger import, Interlab4, FieldLogger
-   - [2c. Logger Import howto](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/2c.-Logger-Import) — DiverOffice / Levelogger / HOBO unified import (v2.0)
+   - [2c. Logger Import howto](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/2c.-Logger-Import) — DiverOffice / Levelogger / HOBO unified import
 
 3. [Export data](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/3.-Export-data) — CSV files, SpatiaLite database, FieldLogger format
 

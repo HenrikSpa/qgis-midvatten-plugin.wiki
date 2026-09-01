@@ -13,11 +13,11 @@ Some of the available features:
 
 ## Current release
 
-### Version 2.0 — QGIS 3.40 and later
+### 1.9.0 — QGIS 3.40 and later
 
-Version 2.0 is a major release with significant new features, a refactored database schema, and support for QGIS 3.40–4.x and Qt6. **Databases from v1.x must be upgraded** — use **Midvatten → Database → Upgrade database**.
+1.9.0 is a major release with significant new features, a refactored database schema, and support for QGIS 3.40–4.x and Qt6. Databases created with 1.x must be migrated once; see [Installation](Installation#upgrading-a-1x-database).
 
-Key additions in v2.0:
+Key additions in 1.9.0:
 - **Unified logger import** — DiverOffice, Levelogger, and HOBO files are imported through a single dialog. Instrument serial numbers are recorded automatically.
 - **Logger series metadata** — New `w_logger_series` table separates logger metadata from time series data.
 - **Well screen data** — New `screen` and `zz_screen_plots` tables; screen overlay in Section Plot.
@@ -58,7 +58,7 @@ If you are running Midvatten plugin v1.x, see the [v1.x Legacy Documentation](ht
 
 | QGIS version | Plugin version |
 |---|---|
-| QGIS ≥ 3.40 | **v2.0** (this wiki) |
+| QGIS ≥ 3.40 (Qt5 or Qt6, incl. QGIS 4.x) | **1.9.0** (this wiki) |
 | QGIS ≥ 3.34 | v1.8.1 |
 | QGIS ≥ 3.22 | v1.7.0 |
 | QGIS ≥ 3.16 | v1.6.10 |
