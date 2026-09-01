@@ -47,7 +47,7 @@ QGIS will install the plugin and its Python dependencies (numpy, pandas, matplot
 
 ## Upgrading a 1.x database
 
-If you have an existing Midvatten 1.x database, it must be migrated once to the current schema before use with this release. For a **SpatiaLite** database, use **Midvatten → Export data from database → Export to another spatialite db** to create a new database with the current schema and migrate all data into it. For a **PostgreSQL/PostGIS** database, run the `definitions/upgrade_postgresql_ai_test.sql` script from the plugin directory against your database. (A dedicated in-app upgrade tool is planned for a future release.)
+If you have an existing Midvatten 1.x database, it must be migrated once to the current schema before use with this release. For a **SpatiaLite** database, use **Midvatten → Export data from database → Export to another spatialite db** to create a new database with the current schema and migrate all data into it. For a **PostgreSQL/PostGIS** database, run the `definitions/upgrade_postgresql_ai_test.sql` script from the plugin directory against your database.
 
 ---
 
