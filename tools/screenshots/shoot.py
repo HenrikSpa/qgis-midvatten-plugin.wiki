@@ -25,7 +25,7 @@ DEFAULT_PROJECT = "/wiki/tutorial_data/build/midvatten_tutorial.qgz"
 
 
 def container_cmd(args: list[str], gui: bool, plugin_dir: Path = DEFAULT_PLUGIN, env: dict[str, str] | None = None) -> list[str]:
-    cmd = ["docker", "run", "--rm", "--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp",
+    cmd = ["docker", "run", "--rm", "--init", "--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp",
            "-v", f"{WIKI}:/wiki", "-v", f"{plugin_dir}:/plugin:ro", "-w", "/wiki"]
     for key, value in (env or {}).items():
         cmd += ["-e", f"{key}={value}"]

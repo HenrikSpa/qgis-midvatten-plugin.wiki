@@ -1,0 +1,9 @@
+[home_main_window]
+scene = "main_window"
+pages = ["Home"]
+caption = "QGIS with the Midvatten menu and toolbar"
+
+[home_midvatten_menu]
+scene = "main_window"
+pages = ["Home", "Getting-started"]
+caption = "The Midvatten menu"
