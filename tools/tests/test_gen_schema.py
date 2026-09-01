@@ -28,3 +28,32 @@ def test_describe_table_reports_pk_and_fk(tmp_path):
     rows = gs.describe_table(conn, "w_levels")
     assert rows[0] == ("obsid", "text", "PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE)")
     assert rows[2] == ("meas", "double", "")
+
+
+def test_parse_column_comments_keeps_columns_named_like_constraints():
+    sql = """CREATE TABLE about_db (
+primary_key text --The primary key order number
+, UNIQUE (a, b)
+);
+"""
+    info = gs.parse_column_comments(sql)
+    assert info["about_db"]["primary_key"] == "The primary key order number"
+    assert "UNIQUE" not in info["about_db"]
+
+
+def test_unique_indexes_reports_inline_table_constraint_columns():
+    conn = sqlite3.connect(":memory:")
+    conn.executescript("""
+        CREATE TABLE screen(id INTEGER PRIMARY KEY, obsid text, screenid integer,
+          UNIQUE (obsid, screenid));
+    """)
+    assert gs.unique_indexes(conn, "screen") == ["obsid, screenid"]
+
+
+def test_unique_indexes_falls_back_to_sql_for_expression_index():
+    conn = sqlite3.connect(":memory:")
+    conn.executescript("""
+        CREATE TABLE t(date_time text);
+        CREATE UNIQUE INDEX ux ON t(datetime(date_time));
+    """)
+    assert gs.unique_indexes(conn, "t") == ["datetime(date_time)"]

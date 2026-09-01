@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 TABLE_RE = re.compile(r"CREATE TABLE (\w+)\s*(?:/\*(.*?)\*/)?\s*\(", re.S)
-COL_RE = re.compile(r"^(?:SPATIALITE |POSTGIS )?,?\s*(\w+)\s+[\w ]+?.*?--\s*(.*)$")
+CONSTRAINT_CLAUSE_RE = re.compile(r"(UNIQUE|FOREIGN\s+KEY|PRIMARY\s+KEY|CHECK)\s*\(", re.I)
 
 
 def parse_column_comments(sql_text: str) -> dict[str, dict[str, str]]:
@@ -34,7 +34,7 @@ def parse_column_comments(sql_text: str) -> dict[str, dict[str, str]]:
         stripped = line.strip()
         if stripped.startswith(("SPATIALITE", "POSTGIS", ",")) or re.match(r"^\w+ ", stripped):
             body = re.sub(r"^(SPATIALITE|POSTGIS)\s+", "", stripped).lstrip(", ")
-            if body.upper().startswith(("UNIQUE", "FOREIGN", "PRIMARY", "CHECK")):
+            if CONSTRAINT_CLAUSE_RE.match(body):
                 continue
             name = body.split()[0]
             comment = body.split("--", 1)[1].strip() if "--" in body else ""
@@ -66,8 +66,12 @@ def unique_indexes(conn: sqlite3.Connection, name: str) -> list[str]:
     out = []
     for (_seq, idx, unique, origin, _p) in conn.execute(f"PRAGMA index_list('{name}')"):
         if unique and origin != "pk":
+            names = [col for (_seqno, _cid, col) in conn.execute(f"PRAGMA index_info('{idx}')") if col is not None]
+            if names:
+                out.append(", ".join(names))
+                continue
             sql = conn.execute("SELECT sql FROM sqlite_master WHERE name=?", (idx,)).fetchone()[0] or ""
-            cols = sql.split("(", 1)[1].rstrip(")") if "(" in sql else idx
+            cols = sql[sql.find("(") + 1: sql.rfind(")")] if "(" in sql else idx
             out.append(cols)
     return out
 
