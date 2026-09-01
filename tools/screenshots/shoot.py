@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Host CLI for the wiki screenshot pipeline (Docker + QGIS 4.2.2/Qt6 + Xvfb).
+
+  shoot.py build                       build image midvatten-docs:4.2.2
+  shoot.py exec [--gui] -- CMD...      run CMD inside the container (cwd /wiki)
+  shoot.py shoot --all | --figures a,b [--dpi 1] [--out images/1.9.0] [--db PATH]
+  shoot.py gen-actions                 write tools/generated/actions.txt from the plugin manifest
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+WIKI = Path(__file__).resolve().parents[2]
+IMAGE = "midvatten-docs:4.2.2"
+DEFAULT_PLUGIN = Path(os.environ.get("MIDVATTEN_PLUGIN_DIR", "/home/hsai1/dev/midv/midvatten"))
+XVFB = ["xvfb-run", "-a", "-s", "-screen 0 1600x1000x24"]
+RUNNER = "/wiki/tools/screenshots/runner.py"
+DEFAULT_DB = "/wiki/tutorial_data/build/tutorial.sqlite"
+DEFAULT_PROJECT = "/wiki/tutorial_data/build/midvatten_tutorial.qgz"
+
+
+def container_cmd(args: list[str], gui: bool, plugin_dir: Path = DEFAULT_PLUGIN, env: dict[str, str] | None = None) -> list[str]:
+    cmd = ["docker", "run", "--rm", "--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp",
+           "-v", f"{WIKI}:/wiki", "-v", f"{plugin_dir}:/plugin:ro", "-w", "/wiki"]
+    for key, value in (env or {}).items():
+        cmd += ["-e", f"{key}={value}"]
+    cmd.append(IMAGE)
+    return cmd + (XVFB + args if gui else args)
+
+
+def run(cmd: list[str]) -> None:
+    print("+", " ".join(cmd), file=sys.stderr)
+    subprocess.run(cmd, check=True)
+
+
+def cmd_build(_: argparse.Namespace) -> int:
+    run(["docker", "build", "-t", IMAGE, str(WIKI / "tools/screenshots")])
+    return 0
+
+
+def cmd_exec(ns: argparse.Namespace) -> int:
+    run(container_cmd(ns.cmd, gui=ns.gui, plugin_dir=ns.plugin))
+    return 0
+
+
+def qgis_cmd(py_args: list[str]) -> list[str]:
+    return ["qgis", "--nologo", "--profiles-path", "/work", "--profile", "shot",
+            "--code", RUNNER, "--py-args", *py_args, "--"]
+
+
+def cmd_shoot(ns: argparse.Namespace) -> int:
+    figures = "ALL" if ns.all else ns.figures
+    if not figures:
+        print("give --all or --figures a,b", file=sys.stderr)
+        return 2
+    py_args = ["--db", ns.db, "--project", ns.project, "--out", f"/wiki/{ns.out}", "--figures", figures]
+    result_file = WIKI / "tools/screenshots/.last_run.json"
+    result_file.unlink(missing_ok=True)
+    run(container_cmd(qgis_cmd(py_args), gui=True, plugin_dir=ns.plugin, env={"QT_SCALE_FACTOR": str(ns.dpi)}))
+    if not result_file.exists():
+        print("runner produced no result file", file=sys.stderr)
+        return 1
+    results = json.loads(result_file.read_text())
+    failed = {k: v for k, v in results.items() if v != "ok"}
+    for name, status in results.items():
+        print(f"{name}: {status}")
+    return 1 if failed else 0
+
+
+def cmd_gen_actions(ns: argparse.Namespace) -> int:
+    out = "/wiki/tools/generated/actions.txt"
+    (WIKI / "tools/generated").mkdir(exist_ok=True)
+    run(container_cmd(qgis_cmd(["--gen-actions", out]), gui=True, plugin_dir=ns.plugin))
+    print((WIKI / "tools/generated/actions.txt").read_text())
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--plugin", type=Path, default=DEFAULT_PLUGIN)
+    sub = ap.add_subparsers(dest="sub", required=True)
+    sub.add_parser("build").set_defaults(fn=cmd_build)
+    p = sub.add_parser("exec"); p.add_argument("--gui", action="store_true"); p.add_argument("cmd", nargs=argparse.REMAINDER); p.set_defaults(fn=cmd_exec)
+    p = sub.add_parser("shoot")
+    p.add_argument("--all", action="store_true"); p.add_argument("--figures", default="")
+    p.add_argument("--dpi", type=int, default=1); p.add_argument("--out", default="images/1.9.0")
+    p.add_argument("--db", default=DEFAULT_DB); p.add_argument("--project", default=DEFAULT_PROJECT)
+    p.set_defaults(fn=cmd_shoot)
+    sub.add_parser("gen-actions").set_defaults(fn=cmd_gen_actions)
+    ns = ap.parse_args(argv)
+    if ns.sub == "exec" and ns.cmd and ns.cmd[0] == "--":
+        ns.cmd = ns.cmd[1:]
+    return ns.fn(ns)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
