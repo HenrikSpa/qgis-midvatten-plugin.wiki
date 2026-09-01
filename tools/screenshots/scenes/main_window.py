@@ -10,5 +10,5 @@ def scene(ctx):
     pos = mw.menuBar().actionGeometry(menu.menuAction()).bottomLeft()
     menu.popup(mw.menuBar().mapToGlobal(pos))
     ctx.wait(600)
-    ctx.grab(mw, "home_midvatten_menu")
+    ctx.grab(mw, "home_midvatten_menu", compose=True)
     menu.hide()

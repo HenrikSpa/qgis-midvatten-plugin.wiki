@@ -15,7 +15,7 @@ from pathlib import Path
 
 import qgis.utils
 from qgis.core import QgsApplication, QgsProject
-from qgis.PyQt.QtCore import QEventLoop, QTimer, Qt
+from qgis.PyQt.QtCore import QEventLoop, QTimer
 from qgis.PyQt.QtWidgets import QApplication, QDialog, QWidget
 
 HERE = Path("/wiki/tools/screenshots")
@@ -29,6 +29,7 @@ class Context:
         self.out_dir = out_dir
         self.out_dir.mkdir(parents=True, exist_ok=True)
         self.produced: list[str] = []
+        self.errors: dict[str, str] = {}
 
     # --- time ---------------------------------------------------------
     def wait(self, ms: int) -> None:
@@ -79,19 +80,40 @@ class Context:
         self.wait(300)
 
     # --- capture --------------------------------------------------------
-    def grab(self, widget: QWidget, figure: str) -> Path:
+    def grab(self, widget: QWidget, figure: str, compose: bool = False) -> Path:
+        """Save a screenshot of `widget` to `<out_dir>/<figure>.png`.
+
+        Default (compose=False): rasterize the widget's own paint tree via
+        widget.grab(). Correct for dialogs, docks, tab pages and other child
+        widgets, and immune to whatever else happens to be on screen.
+
+        compose=True: grab real on-screen pixels for the widget's rect
+        instead, compositing whatever else is currently drawn over it. Use
+        this only when the figure needs something that is not part of the
+        widget's own paint tree but is drawn on top of it as a separate
+        top-level window -- e.g. a popped-up QMenu (Qt::Popup) layered over
+        the main window, as in the home_midvatten_menu figure. In this mode
+        the capture rect is clamped to the screen geometry, and if the
+        widget extends off-screen the figure is reported as an error rather
+        than silently saving a cropped/wrong image.
+        """
         self.wait(400)
         widget.raise_()
         QApplication.processEvents()
         path = self.out_dir / f"{figure}.png"
-        # widget.grab() only rasterizes the widget's own paint tree, so a
-        # popup QMenu or a modal dialog raised over it never shows up (both
-        # are separate top-level windows). Grab real on-screen pixels for
-        # the widget's rect instead, which composites whatever else is
-        # currently drawn on top of it (menus, dialogs, tooltips).
-        screen = widget.screen() or QApplication.primaryScreen()
-        top_left = widget.mapToGlobal(widget.rect().topLeft())
-        pix = screen.grabWindow(0, top_left.x(), top_left.y(), widget.width(), widget.height())
+        if compose:
+            screen = widget.screen() or QApplication.primaryScreen()
+            top_left = widget.mapToGlobal(widget.rect().topLeft())
+            rect = (top_left.x(), top_left.y(), widget.width(), widget.height())
+            screen_geom = screen.geometry()
+            fits = (rect[0] >= screen_geom.x() and rect[1] >= screen_geom.y()
+                    and rect[0] + rect[2] <= screen_geom.x() + screen_geom.width()
+                    and rect[1] + rect[3] <= screen_geom.y() + screen_geom.height())
+            if not fits:
+                raise RuntimeError(f"{figure}: widget extends off-screen ({rect} vs {screen_geom})")
+            pix = screen.grabWindow(0, *rect)
+        else:
+            pix = widget.grab()
         if not pix.save(str(path)):
             raise RuntimeError(f"could not save {path}")
         self.produced.append(figure)
@@ -102,7 +124,7 @@ class Context:
         def _capture():
             dlg = QApplication.activeModalWidget()
             if dlg is None:
-                self.produced.append(f"error:{figure}: no modal dialog appeared")
+                self.errors[figure] = "no modal dialog appeared"
                 return
             self.grab(dlg, figure)
             getattr(dlg, close)()
@@ -172,21 +194,30 @@ def run_scenes(ctx: Context, figures: list[str]) -> dict[str, str]:
     for module_name in dict.fromkeys(manifest[f]["scene"] for f in wanted):
         module = importlib.import_module(f"scenes.{module_name}")
         expected = [f for f in module.FIGURES if f in wanted]
+        produced_before = len(ctx.produced)
         try:
             module.scene(ctx)
             ctx.wait(1500)  # let grab_modal callbacks fire
         except Exception:
             tb = traceback.format_exc().strip().splitlines()[-1]
+            produced_now = set(ctx.produced[produced_before:])
             for f in expected:
-                results[f] = f"error: {tb}"
+                if f in produced_now:
+                    results[f] = "ok"
+                elif f in ctx.errors:
+                    results[f] = f"error: {ctx.errors[f]}"
+                else:
+                    results[f] = f"error: {tb}"
             ctx.close_tools()
             continue
+        produced_now = set(ctx.produced[produced_before:])
         for f in expected:
-            results[f] = "ok" if f in ctx.produced else "error: scene finished without producing it"
-        for entry in ctx.produced:
-            if entry.startswith("error:"):
-                _, name, msg = entry.split(":", 2)
-                results[name] = f"error:{msg}"
+            if f in ctx.errors:
+                results[f] = f"error: {ctx.errors[f]}"
+            elif f in produced_now:
+                results[f] = "ok"
+            else:
+                results[f] = "error: scene finished without producing it"
         ctx.close_tools()
     return results
 
