@@ -26,8 +26,7 @@ so it too goes through _dispatch directly. The new group is expanded before
 the grab and removed afterwards so later scenes see the same project state
 as before this one ran.
 """
-import glob
-import os
+from pathlib import Path
 
 from qgis.core import QgsProject
 from qgis.PyQt.QtWidgets import QApplication
@@ -76,12 +75,24 @@ def scene(ctx):
     ctx.wait(300)
 
     # -- db_backup_message ------------------------------------------------
+    # backup_db() writes a timestamped zip next to the open db file, named
+    # from the db path + a minute-resolution timestamp -- not predictable
+    # enough to build the exact name up front. Snapshot the build dir
+    # before triggering the backup and diff afterwards instead of a glob,
+    # so cleanup can never sweep up an unrelated .zip a future scene
+    # happens to also drop in tutorial_data/build/.
+    build_dir = Path("/wiki/tutorial_data/build")
+    before = set(build_dir.iterdir())
     _trigger_action(ctx, "zip_db")
     ctx.wait(500)
     QApplication.processEvents()
     ctx.grab(ctx.iface.messageBar(), "db_backup_message")
-    for path in glob.glob("/wiki/tutorial_data/build/tutorial*.zip"):
-        os.remove(path)
+    new_zips = [p for p in set(build_dir.iterdir()) - before if p.suffix == ".zip"]
+    if len(new_zips) != 1:
+        raise RuntimeError(
+            f"db_backup_message: expected exactly one new .zip in {build_dir}, found {new_zips}"
+        )
+    new_zips[0].unlink()
 
     # -- utils_strat_symbology_dialog -------------------------------------
     dlg = ctx.open_action("load_strat_symbology")

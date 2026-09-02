@@ -4,6 +4,9 @@
   shoot.py build                       build image midvatten-docs:4.2.2
   shoot.py exec [--gui] -- CMD...      run CMD inside the container (cwd /wiki)
   shoot.py shoot --all | --figures a,b [--dpi 1] [--out images/1.9.0] [--db PATH]
+  shoot.py shoot --all --per-scene     one container per scene module (default for --all;
+                                        works around a QGIS crash combining certain scenes
+                                        in one process -- see manifest.toml's scene column)
   shoot.py gen-actions                 write tools/generated/actions.txt from the plugin manifest
 """
 from __future__ import annotations
@@ -13,6 +16,7 @@ import json
 import os
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 WIKI = Path(__file__).resolve().parents[2]
@@ -53,19 +57,70 @@ def qgis_cmd(py_args: list[str]) -> list[str]:
             "--code", RUNNER, "--py-args", *py_args, "--"]
 
 
-def cmd_shoot(ns: argparse.Namespace) -> int:
-    figures = "ALL" if ns.all else ns.figures
-    if not figures:
-        print("give --all or --figures a,b", file=sys.stderr)
-        return 2
+def _load_manifest() -> dict:
+    return tomllib.loads((WIKI / "tools/screenshots/manifest.toml").read_text(encoding="utf-8"))
+
+
+def _run_one_shoot(ns: argparse.Namespace, figures: str) -> dict[str, str]:
+    """Run a single container for the given comma-separated figure list and
+    return its {figure: status} results (empty + a "runner" error entry if
+    the container produced no result file)."""
     py_args = ["--db", ns.db, "--project", ns.project, "--out", f"/wiki/{ns.out}", "--figures", figures]
     result_file = WIKI / "tools/screenshots/.last_run.json"
     result_file.unlink(missing_ok=True)
     run(container_cmd(qgis_cmd(py_args), gui=True, plugin_dir=ns.plugin, env={"QT_SCALE_FACTOR": str(ns.dpi)}))
     if not result_file.exists():
         print("runner produced no result file", file=sys.stderr)
-        return 1
-    results = json.loads(result_file.read_text())
+        return {"runner": "error: container produced no result file"}
+    return json.loads(result_file.read_text())
+
+
+def _cmd_shoot_per_scene(ns: argparse.Namespace) -> int:
+    """One container run per scene module, sequentially, aggregating each
+    run's results into one summary printed at the end.
+
+    Exists because some scene modules crash QGIS (a real Qt paint-device
+    segfault, not a scene bug) when run back-to-back with certain other
+    scenes in the same process -- e.g. edit_loggereditor.py's figures
+    followed by plots.py's -- so a single `--all` container run is not
+    reliable. Isolating each scene module in its own container sidesteps
+    that without needing to know which pairs are unsafe."""
+    manifest = _load_manifest()
+    wanted = list(manifest) if ns.all else ns.figures.split(",")
+    unknown = [f for f in wanted if f not in manifest]
+    if unknown:
+        print(f"figures not in manifest: {unknown}", file=sys.stderr)
+        return 2
+    scenes: dict[str, list[str]] = {}
+    for f in wanted:
+        scenes.setdefault(manifest[f]["scene"], []).append(f)
+
+    aggregate: dict[str, str] = {}
+    for scene_name, figs in scenes.items():
+        print(f"--- scene {scene_name}: {','.join(figs)} ---", file=sys.stderr)
+        results = _run_one_shoot(ns, ",".join(figs))
+        aggregate.update(results)
+
+    print("\n--- summary ---")
+    for name, status in aggregate.items():
+        print(f"{name}: {status}")
+    failed = {k: v for k, v in aggregate.items() if v != "ok"}
+    if failed:
+        print(f"\n{len(failed)} figure(s) failed: {sorted(failed)}", file=sys.stderr)
+    return 1 if failed else 0
+
+
+def cmd_shoot(ns: argparse.Namespace) -> int:
+    if not ns.all and not ns.figures:
+        print("give --all or --figures a,b", file=sys.stderr)
+        return 2
+    # --all always runs one container per scene (see _cmd_shoot_per_scene's
+    # docstring); --per-scene additionally lets an explicit --figures list
+    # opt into the same per-scene isolation. A plain --figures list keeps
+    # the original single-container behaviour.
+    if ns.all or ns.per_scene:
+        return _cmd_shoot_per_scene(ns)
+    results = _run_one_shoot(ns, ns.figures)
     failed = {k: v for k, v in results.items() if v != "ok"}
     for name, status in results.items():
         print(f"{name}: {status}")
@@ -104,6 +159,9 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("exec"); p.add_argument("--gui", action="store_true"); p.add_argument("cmd", nargs=argparse.REMAINDER); p.set_defaults(fn=cmd_exec)
     p = sub.add_parser("shoot")
     p.add_argument("--all", action="store_true"); p.add_argument("--figures", default="")
+    p.add_argument("--per-scene", action="store_true",
+                    help="one container per scene module instead of one for all requested figures "
+                         "(always used for --all; also usable with --figures)")
     p.add_argument("--dpi", type=int, default=1); p.add_argument("--out", default="images/1.9.0")
     p.add_argument("--db", default=DEFAULT_DB); p.add_argument("--project", default=DEFAULT_PROJECT)
     p.set_defaults(fn=cmd_shoot)
