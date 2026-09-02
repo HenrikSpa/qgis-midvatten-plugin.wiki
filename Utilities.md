@@ -1,4 +1,4 @@
-Midvatten has nine utility tools, mostly under **Midvatten ▸ Utilities**; **Reset settings** and **About** sit in the plugin's top-level menu instead.
+Midvatten has nine utility tools, mostly under **Midvatten ▸ Utilities**; **About** sits in the plugin's top-level menu instead.
 
 | You want to | Use |
 |---|---|
@@ -195,13 +195,13 @@ None — this action takes no dialog.
 ---
 
 ### Reset settings
-*Menu:* Midvatten ▸ Reset settings (top-level plugin menu, not under Utilities) · *Toolbar:* no · *Requires:* nothing
+*Menu:* Midvatten ▸ Utilities ▸ Reset settings · *Toolbar:* no · *Requires:* nothing
 
 **What it does.** Clears the plugin's in-memory Settings-dock state — the selected database connection and every other choice held in the Settings dock — back to an empty default, and saves that empty state into the current QGIS project. Use it to start over with a clean Settings dock, for example after switching to a project that should not inherit the previous project's database selection.
 
 **Steps**
 
-1. **Midvatten ▸ Reset settings**.
+1. **Midvatten ▸ Utilities ▸ Reset settings**.
 2. If the Settings dock is open, it clears and reactivates so you can pick a database again.
 
 **Options**
