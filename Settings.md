@@ -1,7 +1,7 @@
 The Settings dock is where you pick the database Midvatten works against, and where you configure per-plot and per-report defaults. Open it with:
 
 - **F6** (the only Midvatten keyboard shortcut), or
-- **Midvatten → Midvatten Settings**
+- **Midvatten ▸ Midvatten Settings**
 
 ![Settings dock, DB tab](images/1.9.0/settings_dock_db.png)
 
@@ -12,7 +12,7 @@ Settings are stored as entries in the QGIS project file, not in a separate confi
 **Database type**: `spatialite` or `postgis`.
 
 - **spatialite**: **Select db** — a path field plus a **Select db** button that opens a file picker for a `.sqlite` database.
-- **postgis**: **Connections** — a combo box of the PostGIS connections known to QGIS (create these first under **Layer → Add Layer → Add PostGIS Layers…**); **Schema** — an editable combo box populated from the chosen connection. This is where you pick which PostgreSQL schema (e.g. `public`, or a custom schema created by [[Database-management]]) Midvatten reads and writes.
+- **postgis**: **Connections** — a combo box of the PostGIS connections known to QGIS (create these first under **Layer ▸ Add Layer ▸ Add PostGIS Layers…**); **Schema** — an editable combo box populated from the chosen connection. This is where you pick which PostgreSQL schema (e.g. `public`, or a custom schema created by [[Database-management]]) Midvatten reads and writes.
 
 Once a valid database is selected, the table/column combo boxes on the other tabs fill in from that database.
 
@@ -76,4 +76,4 @@ The parameter names selected above must match the parameter names actually store
 
 ## Reset settings
 
-**Midvatten → Utilities → Reset settings** clears all Midvatten entries from the current QGIS project — the database selection and every plot/report setting on this dock revert to empty. It does not touch the database itself. Use this if you move a database file, switch projects, or run into stale-path errors after renaming things.
+**Midvatten ▸ Utilities ▸ Reset settings** clears all Midvatten entries from the current QGIS project — the database selection and every plot/report setting on this dock revert to empty. It does not touch the database itself. Use this if you move a database file, switch projects, or run into stale-path errors after renaming things.

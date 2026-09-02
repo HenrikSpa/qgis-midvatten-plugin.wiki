@@ -1,12 +1,16 @@
 Midvatten turns QGIS into an interface for editing and viewing hydrogeological observational data — drillings, water levels, seismic data and more. Data lives in a spatially enabled SQLite database (SpatiaLite) or in a PostgreSQL database with the PostGIS extension. Midvatten 1.9.0 requires QGIS ≥ 3.40, including QGIS 4.x, and runs on both Qt5 and Qt6 builds.
 
+Installed, the plugin adds a Midvatten menu and toolbar to the QGIS main window:
+
 ![QGIS with the Midvatten menu and toolbar](images/1.9.0/home_main_window.png)
+
+Every feature is reached from that menu, grouped into one submenu per task:
 
 ![The Midvatten menu](images/1.9.0/home_midvatten_menu.png)
 
-![Tutorial site](images/1.9.0/home_tutorial_map.png)
+Start with [[Installation]], then [[Getting-started]], which builds a project from scratch around the small fictional site of the [[tutorial dataset|tutorial_data/README]] shown below. The how-to pages listed further down cover each part of the menu in detail.
 
-Start with [[Installation]], then [[Getting-started]]. The how-to pages below cover each part of the menu in detail.
+![Tutorial site](images/1.9.0/home_tutorial_map.png)
 
 > **First start:** Midvatten needs three Python packages (numpy, pandas, matplotlib). The qpip helper plugin installs them for you on first start — see [Python packages and the qpip helper](Installation#python-packages-and-the-qpip-helper).
 

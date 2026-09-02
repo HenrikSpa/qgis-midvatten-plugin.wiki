@@ -9,7 +9,7 @@
   * [4. Import the observation points, lines, stratigraphy and water levels](Getting-started#4-import-the-observation-points-lines-stratigraphy-and-water-levels)
   * [5. Import screens and look at an observation point's form](Getting-started#5-import-screens-and-look-at-an-observation-points-form)
   * [6. Import logger data](Getting-started#6-import-logger-data)
-  * [7. Calculate water level from logger data](Getting-started#7-calculate-water-level-from-logger-data)
+  * [7. Calculate water levels from the manual measurements](Getting-started#7-calculate-water-levels-from-the-manual-measurements)
   * [8. First plots](Getting-started#8-first-plots)
   * [9. First report](Getting-started#9-first-report)
   * [10. Where to go next](Getting-started#10-where-to-go-next)
