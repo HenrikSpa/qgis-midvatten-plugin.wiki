@@ -1,4 +1,4 @@
-# Release announcements
+# Release notes
 
 ## Version 1.9.0
 
@@ -268,7 +268,7 @@ __Most important difference__
       list, but are named obs_points and obs_lines as before.
       The introduction of the views should not affect the workflow in Midvatten plugin in every way.
       The only visible difference is the _rowid_ column in the attribute tables.
-      These views have to be added to existing databases, see [Add view_obs_points as workaround for qgis bug #20633](Database-management#add-view_obs_points-as-workaround-for-qgis-bug-20633)
+      These views have to be added to existing databases, see [Add view_obs_points as workaround for qgis bug #20633](Database-management)
       for more information about this.
       PostGIS databases are unaffected by this.
 
@@ -312,28 +312,28 @@ __Completely new features__
    * All features in the plugin except "Export to spatialite" and "Backup database" are assumed to be working.
    * The plugin doesn't create or maintain the PostgreSQL database itself, this is up to the user. The plugin can be used to Populate a PostgreSQL database to a new Midvatten project DB and then use the database as a regular Midvatten database.
    * Backup of the PostgreSQL database is not included in this version, this is up to the user! 
-   * See [Populate a postgis database to a new Midvatten project DB](Database-management#populate-a-postgis-database-to-a-new-midvatten-project-db) for more information.
-* [Custom general report](Plots#create-customized-general-observation-point-report): A report tool like the General report tool but with more adjustable settings.
+   * See [Populate a postgis database to a new Midvatten project DB](Database-management) for more information.
+* [Custom general report](Plots): A report tool like the General report tool but with more adjustable settings.
 * Utility to calculate statistics for chosen column in chosen table.
-* [Import Levelogger](Import-data#import-logger-data-using-levelogger-csv-format): Import function like diver office import but for Levelogger csv files. 
+* [Import Levelogger](Import-data): Import function like diver office import but for Levelogger csv files. 
 
 __Updates in existing features__
 
 * Background adjustmets for all features to support both SQLite/Spatialite and PostgreSQL/PostGIS.
 * Midvatten settings dialog has been updated to support the use of PostGIS databases.
-* [Custom plot](Plots#create-custom-plot): Feature to filter list by word. Feature for dependency between the filters. Feature for selecting based on selection in a QGIS layer. Added rolling mean center parameter. Some chart settings and dpi setting used when saving plots.
-* [plot stratigraphy](Plots#plot-stratigraphy): Fix for when h_toc/h_gs are NULL. Fix when there are gaps in stratigraphy layers. Button for minimizing and maximizing stratigraphy plot (Thanks to Simon O'Connor!). Feature to write hydro explanation text for stratigraphy plots (Thanks to Simon O'Connor!). Bug fixes.
-* [Section plot](Plots#create-section-plot): Grouped water level plots.
-   * [Templates for section plot](Plots#templates-for-section-plot): New templates allows much more customization of the plot visuals. The majority of the plot objects can be adjusted using the matplotlib methods.
+* [Custom plot](Plots): Feature to filter list by word. Feature for dependency between the filters. Feature for selecting based on selection in a QGIS layer. Added rolling mean center parameter. Some chart settings and dpi setting used when saving plots.
+* [plot stratigraphy](Plots): Fix for when h_toc/h_gs are NULL. Fix when there are gaps in stratigraphy layers. Button for minimizing and maximizing stratigraphy plot (Thanks to Simon O'Connor!). Feature to write hydro explanation text for stratigraphy plots (Thanks to Simon O'Connor!). Bug fixes.
+* [Section plot](Plots): Grouped water level plots.
+   * [Templates for section plot](Plots): New templates allows much more customization of the plot visuals. The majority of the plot objects can be adjusted using the matplotlib methods.
 * PrepareForQgis2Threejs: Colors are now set using zz_stratigraphy_plots.
 * New utility "List of obsids from selected features". Can be used to get a list of obsids for use in other QGIS features or to save a selection of obsids.
-* [FieldLogger import](Import-data#Import-data-using-FieldLogger-format): Bug fix when setting datetime filter. Fixed a bug where import of depth didn't work
-* [Calculate w_levels level_masl](Edit-data#calculate-the-water-level-in-meter-above-sea-level-for-manual-measurements): Added checkboxes for more finegrained filtration (Feature overwrite previous calculation. Feature stop if h_toc is NULL.)
-* [General csv import](Import-data#Import-data-using-general-csv-format): Added "Factor" line edit for value columns to multiply the values by a factor during import (useable for unit conversion).  
+* [FieldLogger import](Import-data): Bug fix when setting datetime filter. Fixed a bug where import of depth didn't work
+* [Calculate w_levels level_masl](Edit-data): Added checkboxes for more finegrained filtration (Feature overwrite previous calculation. Feature stop if h_toc is NULL.)
+* [General csv import](Import-data): Added "Factor" line edit for value columns to multiply the values by a factor during import (useable for unit conversion).  
 
 ## Version 1.4
 The version 1.4 is now released for public use. This version contains changes to the database structure (mostly new tables and foreign key dependencies), a couple of new visible features and many improvements to existing features.
-The plugin is only garanteed to work with a database of version 1.4. Older databases can in most cases be updated using the feature [Export to another spatialite db](Export-data#export-data-from-your-database-into-a-new-spatialite-database).
+The plugin is only garanteed to work with a database of version 1.4. Older databases can in most cases be updated using the feature [Export to another spatialite db](Export-data).
 
 ### Database changes
 
@@ -348,14 +348,14 @@ This list contains the most important changes only.
 
 __Completely new features__
 
-* [General csv import](Import-data#Import-data-using-general-csv-format): Feature for importing csv-files or QGis vector layers into any of the database table. This feature removes the need for separate import features for each table. The older import features remain but will be removed in future versions.
+* [General csv import](Import-data): Feature for importing csv-files or QGis vector layers into any of the database table. This feature removes the need for separate import features for each table. The older import features remain but will be removed in future versions.
 * [Diveroffice import](Import-data#import-logger-data-diveroffice--levelogger--hobo): Feature for importing files from diver office (useful for importing many diveroffice files at once instead of only one at the time).
-* [Interlab4 import](Import-data#Import-w-quality-from-lab-data-using-interlab4-format): Feature for importing files using interlab4 format (some Swedish labs use this format).
-* [FieldLogger import](Import-data#Import-data-using-FieldLogger-format): Feature for importing files using the Fieldlogger (Android/ios app) output format.
-* [Fieldlogger export](Export-data#export-data-from-your-database-into-FieldLogger-format): Feature for creating input files for FieldLogger (Android/ios app). Very useful when making field measurements.
+* [Interlab4 import](Import-data): Feature for importing files using interlab4 format (some Swedish labs use this format).
+* [FieldLogger import](Import-data): Feature for importing files using the Fieldlogger (Android/ios app) output format.
+* [Fieldlogger export](Export-data): Feature for creating input files for FieldLogger (Android/ios app). Very useful when making field measurements.
 
 __Updates in existing features__
 * [Calcultate logger w level from logger water head](Edit-data): Many new features to speed ut the process of calculating the logger position (and thus calculating level above sea level from logger head).
-* [Custom plot](Plots#create-custom-plot): New features for adjusting the plots (remove mean, apply factor, apply offset) and features only appearing if python pandas is correctly installed (resampling and rolling mean).
-* [Custom plot](Plots#create-custom-plot): The built in matplotlib "Edit curves lines and axes parameters" can now be used (clicking _Redraw_ button fixes the axes and lables).
-* [plot stratigraphy](Plots#plot-stratigraphy): Stratigraphy units, plot color and symbols are now editable by the user, so is also the water capacity (by making changes in the tables zz_capacity_plots and zz_stratigraphy_plots)
+* [Custom plot](Plots): New features for adjusting the plots (remove mean, apply factor, apply offset) and features only appearing if python pandas is correctly installed (resampling and rolling mean).
+* [Custom plot](Plots): The built in matplotlib "Edit curves lines and axes parameters" can now be used (clicking _Redraw_ button fixes the axes and lables).
+* [plot stratigraphy](Plots): Stratigraphy units, plot color and symbols are now editable by the user, so is also the water capacity (by making changes in the tables zz_capacity_plots and zz_stratigraphy_plots)

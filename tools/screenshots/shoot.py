@@ -8,6 +8,7 @@
                                         works around a QGIS crash combining certain scenes
                                         in one process -- see manifest.toml's scene column)
   shoot.py gen-actions                 write tools/generated/actions.txt from the plugin manifest
+  shoot.py pack                        zip tutorial_data/build into the distributable dataset
 """
 from __future__ import annotations
 

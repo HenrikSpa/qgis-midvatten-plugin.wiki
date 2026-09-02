@@ -75,6 +75,20 @@ shoot.py gen-actions                 # regenerate tools/generated/actions.txt fr
 shoot.py pack                        # zip the tutorial dataset for distribution
 ```
 
+Every container mounts this repository read-write at `/wiki` and the plugin repository **read-only** at `/plugin` — nothing run inside the container can modify the plugin source. The plugin repository is looked up at `/home/hsai1/dev/midv/midvatten`; if yours is elsewhere, either set `MIDVATTEN_PLUGIN_DIR` or pass `--plugin <path>` to the subcommand.
+
+The Python tests for the tools themselves are:
+
+```
+python3 -m pytest tools/tests tools/tutorial_data/tests -q
+```
+
+`tools/tests` runs on the host (pure stdlib). `tools/tutorial_data/tests` needs QGIS, so run it inside the container:
+
+```
+shoot.py exec -- python3 -m pytest tools/tutorial_data/tests -q
+```
+
 Figures are captured by scene modules under `tools/screenshots/scenes/`: each module sets a `FIGURES` list and defines `scene(ctx)`, which uses the `Context` helper from `tools/screenshots/runner.py` (layer lookup, selection, modal-dialog capture, message-bar capture, and so on) to drive the plugin and save PNGs. To add a figure: write or extend a scene module, add a matching entry to `tools/screenshots/manifest.toml` (its `pages` list names the wiki page(s) that must reference it), then reference the figure from that page as a markdown image whose target is the figure's PNG under `images/1.9.0/`.
 
 To rebuild the tutorial dataset:
@@ -85,6 +99,8 @@ shoot.py shoot --figures getting_started_layers_panel --project ""
 shoot.py pack
 shoot.py exec -- python3 tools/tutorial_data/check_project.py
 ```
+
+The order matters. `build.py` writes `tutorial.sqlite` and the CSV/logger/lab source files but no QGIS project; `midvatten_tutorial.qgz` is a by-product of the `make_project` scene, which is why the `getting_started_layers_panel` shoot (with `--project ""`, so it starts from an empty project) has to run before `pack` collects the build tree into the zip.
 
 `tools/tutorial_data/build.py` creates `tutorial.sqlite` with the plugin's own `NewDb`, imports the aligned sample CSVs, and writes native import files. `tools/tutorial_data/check_project.py` extracts the packed `.qgz` into a fresh directory outside the build tree and asserts every layer and relation loads — this is the regression check that the packed project is self-contained.
 
@@ -103,7 +119,7 @@ Column descriptions come from the `--` comments in `create_db.sql`; table/column
 python3 tools/check_wiki.py
 ```
 
-Pure stdlib, runs on the host, exits 1 on any problem. It checks: internal cross-reference links and markdown links resolve to existing pages; a short list of forbidden tokens (retired version wording, dead upstream URLs, old function-key references, and a couple of removed menu-label phrasings) is absent, except on pages exempted because they intentionally describe legacy or historical material (page names starting `Legacy`, `Release-notes`, `Tutorial`, `8b.`, `2b.`, `database-historical`); every figure in `manifest.toml` is referenced by the page(s) named in its `pages` list and has a matching PNG under the figures directory, and no page references a figure absent from the manifest; and every third-level heading on a how-to page (Import-data, Export-data, Edit-data, Plots, Reports, Database-management, Utilities) is an exact menu label from `tools/generated/actions.txt`.
+Pure stdlib, runs on the host, exits 1 on any problem. It checks: internal cross-reference links and markdown links resolve to existing pages; every `#fragment` in a link (same-page or cross-page, wiki-link or markdown) matches a heading on the target page, slugified the way GitHub does it; a short list of forbidden tokens (retired version wording, dead upstream URLs, old function-key references, and a couple of removed menu-label phrasings) is absent, except on pages exempted because they intentionally describe legacy or historical material (page names starting `Legacy`, `Release-notes`, `Tutorial`, `8b.`, `2b.`, `database-historical`); every figure in `manifest.toml` is referenced by *every* page named in its `pages` list and has a matching PNG under the figures directory, no page references a figure absent from the manifest, and each figure reference's alt text is exactly the figure's manifest `caption`; and every third-level heading on a how-to page (Import-data, Export-data, Edit-data, Plots, Reports, Database-management, Utilities) is an exact menu label from `tools/generated/actions.txt`.
 
 Run it before every commit and fix every problem it reports for the page(s) you touched.
 

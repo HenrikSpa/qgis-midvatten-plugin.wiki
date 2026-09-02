@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wiki consistency gate: links, forbidden tokens, figure manifest, feature labels.
+"""Wiki consistency gate: links, anchors, forbidden tokens, figure manifest, feature labels.
 
 Usage: python3 tools/check_wiki.py [--root DIR] [--labels tools/generated/actions.txt]
        [--manifest tools/screenshots/manifest.toml]
@@ -20,6 +20,38 @@ FORBIDDEN = [r"\bv2\.0\b", r"Version 2\.0", r"Figure needed", r"jkall/qgis-midva
              r"\bF7\b", r"\bF8\b", r"\bF9\b", r"\bF1[012]\b", r"Upgrade database", r"Calculate statistics"]
 WIKILINK = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
 MDLINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
+FIGURE = re.compile(r"!\[([^\]]*)\]\(images/1\.9\.0/([^)]+)\.png\)")
+HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*$")
+FENCE = re.compile(r"^\s*(```|~~~)")
+
+
+def slugify(heading: str) -> str:
+    """GitHub's heading anchor: lowercase, spaces to '-', drop other punctuation."""
+    slug = heading.strip().lower().replace(" ", "-")
+    return "".join(c for c in slug if c.isalnum() or c in "-_")
+
+
+def page_anchors(text: str) -> set[str]:
+    """Every anchor GitHub generates for this page's headings, duplicates numbered."""
+    anchors: set[str] = set()
+    seen: dict[str, int] = {}
+    in_fence = False
+    for line in text.splitlines():
+        if FENCE.match(line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m = HEADING.match(line)
+        if not m:
+            continue
+        slug = slugify(m.group(2))
+        if not slug:
+            continue
+        count = seen.get(slug, 0)
+        seen[slug] = count + 1
+        anchors.add(slug if count == 0 else f"{slug}-{count}")
+    return anchors
 
 
 def find_pages(root: Path) -> list[Path]:
@@ -38,6 +70,43 @@ def _page_exists(root: Path, target: str) -> bool:
     if not name or name.startswith(("http://", "https://", "mailto:")):
         return True
     return (root / f"{name}.md").exists() or (root / name).exists()
+
+
+def _resolve(root: Path, name: str) -> Path | None:
+    for candidate in (root / f"{name}.md", root / name):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def check_anchors(root: Path, pages: list[Path]) -> list[str]:
+    """Every '#fragment' in a link must match a slugified heading on the target page."""
+    anchors: dict[Path, set[str]] = {}
+
+    def anchors_for(page: Path) -> set[str]:
+        if page not in anchors:
+            anchors[page] = page_anchors(page.read_text(encoding="utf-8"))
+        return anchors[page]
+
+    problems = []
+    for page in pages:
+        text = page.read_text(encoding="utf-8")
+        rel = page.relative_to(root)
+        targets = [m.group(2) or m.group(1) for m in WIKILINK.finditer(text)]
+        targets += [m.group(1) for m in MDLINK.finditer(text)]
+        for target in targets:
+            if "#" not in target or target.startswith(("http://", "https://", "mailto:")):
+                continue
+            name, fragment = target.split("#", 1)
+            name, fragment = name.strip(), fragment.strip()
+            if not fragment:
+                continue
+            target_page = page if not name else _resolve(root, name)
+            if target_page is None:
+                continue  # missing page is reported by check_links
+            if fragment not in anchors_for(target_page):
+                problems.append(f"{rel}: link '{target}' has no matching heading on the target page")
+    return problems
 
 
 def check_links(root: Path, pages: list[Path]) -> list[str]:
@@ -73,18 +142,30 @@ def check_tokens(pages: list[Path]) -> list[str]:
 def check_figures(root: Path, pages: list[Path], manifest_path: Path) -> list[str]:
     manifest = tomllib.loads(manifest_path.read_text(encoding="utf-8"))
     referenced: dict[str, set[str]] = {}
+    captions: list[tuple[str, str, str]] = []
     for page in pages:
-        for m in re.finditer(r"!\[[^\]]*\]\(images/1\.9\.0/([^)]+)\.png\)", page.read_text(encoding="utf-8")):
-            referenced.setdefault(m.group(1), set()).add(page.stem)
+        for m in FIGURE.finditer(page.read_text(encoding="utf-8")):
+            referenced.setdefault(m.group(2), set()).add(page.stem)
+            captions.append((page.stem, m.group(2), m.group(1)))
     problems = []
-    for name in manifest:
+    for name, entry in manifest.items():
         if name not in referenced:
             problems.append(f"manifest figure '{name}' is not referenced by any page")
-        elif not (root / "images/1.9.0" / f"{name}.png").exists():
+            continue
+        if not (root / "images/1.9.0" / f"{name}.png").exists():
             problems.append(f"manifest figure '{name}' has no PNG under images/1.9.0/")
+        for expected_page in entry.get("pages", []):
+            if expected_page not in referenced[name]:
+                problems.append(
+                    f"manifest figure '{name}' lists page '{expected_page}' but that page does not reference it")
     for name, pages_using in referenced.items():
         if name not in manifest:
             problems.append(f"figure '{name}' used by {sorted(pages_using)} is missing from manifest")
+    for page_stem, name, alt in captions:
+        caption = manifest.get(name, {}).get("caption")
+        if caption is not None and alt != caption:
+            problems.append(
+                f"{page_stem}.md: figure '{name}' alt text {alt!r} does not match manifest caption {caption!r}")
     return problems
 
 
@@ -119,7 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     root = args.root.resolve()
     pages = find_pages(root)
-    problems = check_links(root, pages) + check_tokens(pages)
+    problems = check_links(root, pages) + check_anchors(root, pages) + check_tokens(pages)
     if (root / args.manifest).exists():
         problems += check_figures(root, pages, root / args.manifest)
     if (root / args.labels).exists():

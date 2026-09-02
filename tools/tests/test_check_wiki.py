@@ -56,7 +56,7 @@ def test_tokens_flags_forbidden_strings_outside_legacy(tmp_path):
 
 def test_figures_manifest_roundtrip(tmp_path):
     root = make_wiki(tmp_path, {
-        "Plots.md": "![a](images/1.9.0/plots_tsplot.png)",
+        "Plots.md": "![Time series plot](images/1.9.0/plots_tsplot.png)",
         "tools/screenshots/manifest.toml": '''
             [plots_tsplot]
             scene = "plots"
@@ -81,3 +81,64 @@ def test_labels_headings_must_match_actions(tmp_path):
     })
     problems = cw.check_labels([root / "Import-data.md"], root / "tools/generated/actions.txt")
     assert problems == ["Import-data.md: heading 'Import stuff wrongly' is not a menu label"]
+
+
+def test_slugify_follows_github_heading_rules():
+    assert cw.slugify("7. Calculate water levels") == "7-calculate-water-levels"
+    assert cw.slugify("Add obs_points/obs_lines view") == "add-obs_pointsobs_lines-view"
+    assert cw.slugify("Fix 100-row cap (refresh stats)") == "fix-100-row-cap-refresh-stats"
+
+
+def test_page_anchors_numbers_duplicates_and_skips_code_fences():
+    anchors = cw.page_anchors(
+        "# Top\n## Notes\n```\n## not a heading\n```\n## Notes\n")
+    assert anchors == {"top", "notes", "notes-1"}
+
+
+def test_anchors_flags_fragment_with_no_matching_heading(tmp_path):
+    root = make_wiki(tmp_path, {
+        "Home.md": (
+            "[ok](Plots#custom-plots) [dead](Plots#create-custom-plot)\n"
+            "[[Text|Plots#piper-diagram]] [[Text|Plots#gone]] [self](#local) [nolocal](#missing)\n"
+            "## Local\n"
+        ),
+        "Plots.md": "### Custom plots\n### Piper diagram\n",
+    })
+    problems = cw.check_anchors(root, cw.find_pages(root))
+    assert any("Plots#create-custom-plot" in p for p in problems)
+    assert any("Plots#gone" in p for p in problems)
+    assert any("#missing" in p for p in problems)
+    assert not any("custom-plots" in p or "piper-diagram" in p or "#local'" in p for p in problems)
+
+
+def test_figures_enforces_every_page_in_the_manifest_pages_list(tmp_path):
+    root = make_wiki(tmp_path, {
+        "Plots.md": "![Time series plot](images/1.9.0/plots_tsplot.png)",
+        "Home.md": "no figures here",
+        "tools/screenshots/manifest.toml": '''
+            [plots_tsplot]
+            scene = "plots"
+            pages = ["Plots", "Home"]
+            caption = "Time series plot"
+        ''',
+        "images/1.9.0/plots_tsplot.png": "",
+    })
+    problems = cw.check_figures(root, cw.find_pages(root), root / "tools/screenshots/manifest.toml")
+    assert problems == [
+        "manifest figure 'plots_tsplot' lists page 'Home' but that page does not reference it"]
+
+
+def test_figures_requires_alt_text_to_equal_the_manifest_caption(tmp_path):
+    root = make_wiki(tmp_path, {
+        "Plots.md": "![Wrong words](images/1.9.0/plots_tsplot.png)",
+        "tools/screenshots/manifest.toml": '''
+            [plots_tsplot]
+            scene = "plots"
+            pages = ["Plots"]
+            caption = "Time series plot"
+        ''',
+        "images/1.9.0/plots_tsplot.png": "",
+    })
+    problems = cw.check_figures(root, cw.find_pages(root), root / "tools/screenshots/manifest.toml")
+    assert problems == [
+        "Plots.md: figure 'plots_tsplot' alt text 'Wrong words' does not match manifest caption 'Time series plot'"]
