@@ -112,3 +112,43 @@ caption = "SpatiaLite export progress dialog"
 scene = "export"
 pages = ["Export-data"]
 caption = "Export to FieldLogger dialog"
+
+[edit_calc_w_level_dialog]
+scene = "edit_calc_level"
+pages = ["Edit-data"]
+caption = "Calculate water levels from manual measurements"
+
+[edit_loggereditor_overview]
+scene = "logger_editor"
+pages = ["Edit-data"]
+caption = "The logger editor with the OW100 logger series loaded"
+
+[edit_loggereditor_adjust_level]
+scene = "logger_editor"
+pages = ["Edit-data"]
+caption = "Adjust level tab"
+
+[edit_loggereditor_series_tab]
+scene = "logger_editor"
+pages = ["Edit-data"]
+caption = "Series tab, with the whole OW100 series selected"
+
+[edit_loggereditor_reference_series]
+scene = "logger_editor"
+pages = ["Edit-data"]
+caption = "Reference series dock with manual measurements plotted below the logger data"
+
+[edit_loggereditor_duplicates]
+scene = "logger_editor"
+pages = ["Edit-data"]
+caption = "Duplicate timestamp warning banner and the red duplicate markers in the plot"
+
+[edit_loggereditor_resolve_duplicates]
+scene = "logger_editor"
+pages = ["Edit-data"]
+caption = "Resolve duplicate timestamps dialog"
+
+[edit_calc_aveflow_dialog]
+scene = "edit_aveflow"
+pages = ["Edit-data"]
+caption = "Calculate average flow from accumulated volume"
