@@ -1,5 +1,4 @@
-> **Legacy page** — This tutorial was written for QGIS 2.x / Midvatten plugin v1.1 and has not been updated for v2.0. Concepts and workflow are still useful, but UI and menu names have changed significantly.
-> See [v1.x Legacy Documentation](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Legacy-Documentation) for the full legacy archive.
+> **Legacy page** — describes Midvatten 1.x. Current documentation: [[Home]].
 
 ---
 

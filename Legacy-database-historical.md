@@ -1,6 +1,4 @@
-> **Legacy page** — This describes the database design used in Midvatten plugin **version 1.3.3 and earlier**.
-> For the current database design, see [The database](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/The-database).
-> For the full legacy documentation index, see [v1.x Legacy Documentation](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Legacy-Documentation).
+> **Legacy page** — describes Midvatten 1.x. Current documentation: [[Home]].
 
 ---
 

@@ -1,3 +1,5 @@
+> **Legacy page** — describes Midvatten 1.x. Current documentation: [[Home]].
+
 This is the database design that was used until Midvatten plugin version 1.3.3.
 Some minor historical changes:
  - in table w\_qual\_lab from version 0.6.6 and 

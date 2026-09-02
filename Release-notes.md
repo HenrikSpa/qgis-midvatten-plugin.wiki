@@ -1,5 +1,32 @@
 # Release announcements
 
+## Version 1.9.0
+
+- Qt6: The plugin now runs on both Qt5 and Qt6 builds of QGIS.
+- Database: Added w_logger_series table; logger series metadata (source, instrument/serial, description, comment) moved there from w_levels_logger, with rows linked via series_id. Export to SpatiaLite migrates the old source column.
+- Database: Added screen (with diam_inner/diam_outer) and zz_screen_plots tables, plus tem_data and profile_images tables; w_qual_logger, s_qual_lab and spatial_history are regular tables in new databases.
+- Database: Added ON DELETE/UPDATE CASCADE to all obsid foreign keys, and unique indexes on (obsid, date_time) for w_levels_logger, w_levels, w_flow, w_qual_field and meteo.
+- Database: Unified duplicate-reading rule to one row per obsid per second on both SpatiaLite and PostGIS; date_time is stored raw. Existing PostgreSQL databases must run definitions/upgrade_postgresql_ai_test.sql once to install midv_to_instant, deduplicate, and rebuild unique indexes.
+- Database: PostgreSQL/PostGIS now supports configurable schemas.
+- Security: CSV import validates declared column types; generated reports (drill reports, custom drill reports, water quality reports) escape text values; section plot TEM data is parsed safely instead of with eval(); reports and CSV exports are written to private per-run temporary folders. A malformed or malicious database can no longer inject or execute code.
+- Logger import: Unified import dialog for DiverOffice, Levelogger and HOBO files; DiverOffice Baro imports barometric pressure into the meteo table; instrument serial numbers are stored in w_logger_series; the format dropdown describes each format and its destination table.
+- Logger import: Parsing and database writes no longer block QGIS; progress dialog with working Cancel; fixed severe freezes on large tables (index-friendly duplicate check); a locked database now gives a Retry/Cancel dialog instead of a traceback; clearer timezone prompt.
+- LoggerEditor: New duplicate-timestamp resolution workflow - a banner and red period markers show where duplicates remain, and a non-modal dialog bulk-removes redundant copies, scoped to the selected period; duplicate timestamps no longer crash Save. All changes are undoable.
+- LoggerEditor: New Series tab for creating, assigning and editing w_logger_series metadata (modern schema); series changes participate in undo/redo and save atomically with level adjustments.
+- LoggerEditor: Much faster loading and saving on large and PostgreSQL datasets (caching, vectorised hot paths, batched range-based writes); reference series panel with filters and plot options; multicursor crosshair; clearer adjust-trend markers; starts clean until an obsid is selected; many plot and undo fixes.
+- CSV import: Reworked dialog with progressive disclosure - the table selector is in the left panel and Start import stays disabled until a file is loaded and a destination table is chosen; a logger series metadata block maps source/instrument/description/comment when importing to w_levels_logger; w_qual_lab parameter and unit strings are cleaned mechanically, with the cleaned values listed in the log.
+- Interlab4 import: Destination table toggle (w_qual_lab / s_qual_lab); bulk obsid assignment dialog with search, fill, skip and sort that keeps an in-session draft and no longer blocks the QGIS main window, so missing obs_points can be created and reloaded while assigning; parsing problems are collected into a single summary; UTF-16 files no longer trigger an unnecessary charset question.
+- FieldLogger: Import and export support FieldForm; settings changes update the open export dialog in place; resizable, scrollable export preview; fixed empty import window on cancelled file dialog and "wrapped C/C++ object ... has been deleted" errors.
+- SectionPlot: Support for TEM2Go data with fit plotting and gaps, background images (for example resistivity), a well screen overlay with configurable style, reverse x-axis button, clip checkbox, a button to detach the figure, and the section line name in the x-axis label; right-click flashes the distance on the section line; profile line layers without an obsid column are supported.
+- Reports: Drill reports and custom drill reports show a progress dialog with a working Cancel button.
+- Export CSV: New export dialog with an option to convert HTML rich-text fields to plain text (default on), fixing broken rows in Excel/LibreOffice.
+- Load layers: Added a screens tab linked to obs_points in the form view.
+- CustomPlot: Added a style-fix dialog to repair plot templates across matplotlib versions.
+- UX: Many status and "nothing selected" popups moved to the QGIS message bar; errors show a short message with full details in the log panel.
+- Reliability: The plugin loads with SpatiaLite databases even when psycopg2 is not installed; SpatiaLite databases on Windows paths with backslashes open correctly; fixed a stratigraphy plot crash on Windows; fixed a spurious "Database setting was empty" error for new projects.
+
+Detailed beta history: see CHANGELOG_HISTORY in the repository.
+
 ## Version 1.8.1
 
 Minor update with adjustments for QGIS 3.40
@@ -322,7 +349,7 @@ This list contains the most important changes only.
 __Completely new features__
 
 * [General csv import](Import-data#Import-data-using-general-csv-format): Feature for importing csv-files or QGis vector layers into any of the database table. This feature removes the need for separate import features for each table. The older import features remain but will be removed in future versions.
-* [Diveroffice import](Import-data#Import-logger-data-using-Diver-Office-format): Feature for importing files from diver office (useful for importing many diveroffice files at once instead of only one at the time).
+* [Diveroffice import](Import-data#import-logger-data-diveroffice--levelogger--hobo): Feature for importing files from diver office (useful for importing many diveroffice files at once instead of only one at the time).
 * [Interlab4 import](Import-data#Import-w-quality-from-lab-data-using-interlab4-format): Feature for importing files using interlab4 format (some Swedish labs use this format).
 * [FieldLogger import](Import-data#Import-data-using-FieldLogger-format): Feature for importing files using the Fieldlogger (Android/ios app) output format.
 * [Fieldlogger export](Export-data#export-data-from-your-database-into-FieldLogger-format): Feature for creating input files for FieldLogger (Android/ios app). Very useful when making field measurements.

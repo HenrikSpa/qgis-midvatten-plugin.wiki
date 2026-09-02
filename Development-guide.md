@@ -1,32 +1,116 @@
-### Development guide
+# Development guide
 
-This is a short guide for the development of the Midvatten plugin.
+This is a guide for developing the Midvatten plugin: repository layout, tests, style, and the wiki's own screenshot/docs pipeline.
 
-* Completely new functions/plots should be new modules under midvatten/tools/.
-* The module midvatten_plugin.py loads the plugin and creates the Midvatten meny and plugin icons. This is where you create actions that starts your new feature ("click menu item> plot function/class starts"). There are many example in this file which you could copy-paste and alter with new names.
-* If you want a gui for making settings for your plots or features, using Qt-5 Designer is helpful (drag widgets to the dialog, then right click and _Lay out > ..._.
-* The Midvatten plugin has been written over a long period of time and by several contributors, so the coding style varies a lot. Both the format and how things are done (list of lists, dicts, numpy arrays, pandas dataframes and more). 
-* I try to keep the code format close to PEP8, except for allowing lines longer than 80 chars. I also try the make the code speak for itself by having descriptive variables, functions, classes and methods instead of using an abundance of comments. Since Pandas is easy to install with QGIS, I try to use that package more and more for time series. 
-* There are lots of tests under midvatten/tools/tests and most of them follows a specific structure to make them work with both SQLite and Postgresql databases. Writing the tests, however, are often more complicated then writing the features themselves. It's good to have at least one test for each feature to make sure the feature at least starts correctly.
-* To make changes, clone the repository to your own git, make changes and create pull requests to this repository. 
-* I usually use the branch _qgis3_henrik_ for general developement and sometimes separate branches for specific features. The master branch is the latest stable bransch, but could lack features compared to _qgis3_henrik_. It's probably best if you base your changes on the _qgis3_henrik_ branch and make a new bransch with your new features.
-* To access the midvatten database and and extract data, the easiest way is to use the premade functions/classes from midvatten/tools/db_utils.py:
+## Repository and branches
 
-Example 1, for sparse queries. Connect to database, get data and close connection in one function: 
-```
-from midvatten.tools.utils.db_utils import sql_load_fr_db
-query_result = sql_load_fr_db('''SELECT obsid, date_time, level_masl FROM w_levels''')[1]
-```
+- `master` is the latest stable branch.
+- `ai_test` is the development branch; base new work on it.
+- The plugin repository keeps a `_pkgroot/midvatten` relative symlink (→ `..`) and a root `conftest.py` that inserts `_pkgroot/` onto `sys.path`. This lets `import midvatten` resolve from any git worktree without touching the shared QGIS plugins symlink — never repoint `~/.local/share/QGIS/QGIS3/profiles/default/python/plugins/midvatten`, since that corrupts imports for other worktrees running concurrently.
 
-Example 2, for many queries without connecting and disconnecting from the database after each statement:
+## Running tests
 
 ```
-from midvatten.tools.utils.db_utils import DbConnectionManager
-dbconnection = db_utils.DbConnectionManager()
-query_result = dbconnection.execute_and_fetchall('''SELECT obsid, date_time, level_masl FROM w_levels''')
-dbconnection.closedb()
+python3 -m pytest test/
+python3 -m pytest test/ -x
+python3 -m pytest test/test_export_data.py::TestExportClass::test_method -x
+python3 -m pytest test/ -m spatialite
+python3 -m pytest test/ -m postgis
 ```
 
-Then you can do what you want with the data in query_result, for example plotting using matplotlib.
+Use `python3`, not `python`. When diagnosing failures, run tests in this order: `test_create_*_db.py` first (database creation), then `test_db_utils*.py` / `test_midvatten_utils*.py`, then the specific failing test, then the full suite.
 
-/HenrikSpa
+Mark each test `@pytest.mark.spatialite` or `@pytest.mark.postgis`.
+
+## Style
+
+- PEP 8 via `ruff check --fix .` and `ruff format .` after any Python change.
+- CapWords for classes, snake_case for functions/variables, UPPER_CASE for constants.
+- Add type hints to function/method arguments.
+- User-facing strings go through `QCoreApplication.translate("context", "text")`.
+
+## SQL safety
+
+Never build SQL with Python string concatenation. Always use:
+- `ident(name)` (from `db_utils/dialect.py`) to safely quote table/column identifiers.
+- DB-API parameter binding (`?` for SQLite, `%s` for PostgreSQL) for values.
+- `execute()`, which accepts both `str` and `psycopg2.sql.Composable`.
+
+## Qt5 and Qt6
+
+The plugin must run on both Qt5 and Qt6 builds of QGIS at the same time — this is a live constraint, not a future goal. Do not add Qt6-only or Qt5-only code paths without a compatibility shim; when removing a Qt5-specific path, check first whether Qt6 loses a capability as a result. In practice this means: no unscoped enum access (qualify enums, for example `Qt.CheckState.Checked` rather than a bare shortname that only exists on one binding), and no `exec_()` — use `exec()`.
+
+## Adding a menu action
+
+Actions are declared as data, not wired by hand. `midvatten_plugin.py::_make_actions()` returns a list of `ActionSpec` entries, built once in `initGui()`. Each spec has:
+
+| Field | Meaning |
+|---|---|
+| `id` | Unique action id |
+| `label` | Menu text, via `QCoreApplication.translate(...)` |
+| `icon` | Icon filename under `icons/` |
+| `menu` | Submenu: `"import"` \| `"export"` \| `"edit"` \| `"plot"` \| `"report"` \| `"db"` \| `"utils"` |
+| `tool_class` | Class to instantiate on click (mutually exclusive with `callback`) |
+| `callback` | Plain function to call on click instead of a class |
+| `needs_db` | Whether a database connection is required first |
+| `critical_layers` | Layer names that must exist/load before the action runs |
+| `needs_selection` | Whether the active layer must have a selection |
+| `needs_active_layer` | Name of a layer that must be the active layer |
+| `persistent` | Whether the dialog/tool stays open across invocations |
+| `toolbar` | Whether the action also gets a toolbar button |
+
+To add a new feature: write it as a module under `midvatten/tools/`, then add an `ActionSpec` for it in `_make_actions()` — most new features can copy an existing entry with a similar shape (a modal dialog, a non-modal tool, or a plain callback) and change the id/label/icon/menu.
+
+## Docs pipeline (this wiki)
+
+Screenshots and generated reference tables are built with the tools under `tools/` in this repository, driven from a host CLI, `tools/screenshots/shoot.py`, that runs everything inside a Docker container (QGIS 4.2.2/Qt6 + Xvfb):
+
+```
+shoot.py build                       # build the docs image
+shoot.py exec [--gui] -- CMD...      # run CMD inside the container (cwd /wiki)
+shoot.py shoot --all                 # capture every figure in manifest.toml, one container per scene
+shoot.py shoot --figures a,b         # capture specific figures
+shoot.py shoot --per-scene           # force one container per scene (also the default for --all)
+shoot.py gen-actions                 # regenerate tools/generated/actions.txt from the plugin's action manifest
+shoot.py pack                        # zip the tutorial dataset for distribution
+```
+
+Figures are captured by scene modules under `tools/screenshots/scenes/`: each module sets a `FIGURES` list and defines `scene(ctx)`, which uses the `Context` helper from `tools/screenshots/runner.py` (layer lookup, selection, modal-dialog capture, message-bar capture, and so on) to drive the plugin and save PNGs. To add a figure: write or extend a scene module, add a matching entry to `tools/screenshots/manifest.toml` (its `pages` list names the wiki page(s) that must reference it), then reference the figure from that page as a markdown image whose target is the figure's PNG under `images/1.9.0/`.
+
+To rebuild the tutorial dataset:
+
+```
+shoot.py exec -- python3 tools/tutorial_data/build.py
+shoot.py shoot --figures getting_started_layers_panel --project ""
+shoot.py pack
+shoot.py exec -- python3 tools/tutorial_data/check_project.py
+```
+
+`tools/tutorial_data/build.py` creates `tutorial.sqlite` with the plugin's own `NewDb`, imports the aligned sample CSVs, and writes native import files. `tools/tutorial_data/check_project.py` extracts the packed `.qgz` into a fresh directory outside the build tree and asserts every layer and relation loads — this is the regression check that the packed project is self-contained.
+
+To regenerate the database schema reference:
+
+```
+python3 tools/gen_schema.py --db tutorial_data/build/tutorial.sqlite \
+  --sql <plugin>/definitions/create_db.sql --out tools/generated/schema.txt
+```
+
+Column descriptions come from the `--` comments in `create_db.sql`; table/column structure comes from SQLite PRAGMAs.
+
+## The consistency gate
+
+```
+python3 tools/check_wiki.py
+```
+
+Pure stdlib, runs on the host, exits 1 on any problem. It checks: internal cross-reference links and markdown links resolve to existing pages; a short list of forbidden tokens (retired version wording, dead upstream URLs, old function-key references, and a couple of removed menu-label phrasings) is absent, except on pages exempted because they intentionally describe legacy or historical material (page names starting `Legacy`, `Release-notes`, `Tutorial`, `8b.`, `2b.`, `database-historical`); every figure in `manifest.toml` is referenced by the page(s) named in its `pages` list and has a matching PNG under the figures directory, and no page references a figure absent from the manifest; and every third-level heading on a how-to page (Import-data, Export-data, Edit-data, Plots, Reports, Database-management, Utilities) is an exact menu label from `tools/generated/actions.txt`.
+
+Run it before every commit and fix every problem it reports for the page(s) you touched.
+
+## Qt6 test run
+
+```
+shoot.py exec -- python3 -m pytest /plugin/test -x
+```
+
+This is a known issue, not a working path: it currently fails at collection time under PyQt6, because the test suite creates the QGIS application before `QtWebEngineWidgets` is imported.
