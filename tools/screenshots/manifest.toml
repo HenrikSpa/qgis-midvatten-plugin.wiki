@@ -92,3 +92,23 @@ caption = "Assign obsids dialog"
 scene = "import_fieldlogger"
 pages = ["Import-data"]
 caption = "Fieldlogger import dialog"
+
+[export_csv_dialog]
+scene = "export"
+pages = ["Export-data"]
+caption = "Export to CSV dialog"
+
+[export_spatialite_dialog]
+scene = "export"
+pages = ["Export-data"]
+caption = "Export to SpatiaLite database dialog"
+
+[export_spatialite_progress]
+scene = "export"
+pages = ["Export-data"]
+caption = "SpatiaLite export progress dialog"
+
+[export_fieldlogger_dialog]
+scene = "export"
+pages = ["Export-data"]
+caption = "Export to FieldLogger dialog"
