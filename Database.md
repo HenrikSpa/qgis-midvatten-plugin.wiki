@@ -1,158 +1,105 @@
-# The database
+A Midvatten project database is a normal spatial database that the plugin creates and then works with through ordinary SQL. There is no hidden state: everything the plugin knows about a project lives in these tables, and anything you can express in SQL you can do to them.
 
-The Midvatten database can be created by the plugin in two flavors:
-- **SpatiaLite** — a SQLite file with spatial extension. Recommended for single-user projects.
-- **PostgreSQL / PostGIS** — recommended for multi-user or server deployments. Configurable database schema.
+Two backends are supported.
 
-The database file can be opened and examined with any SQLite editor. [DB Browser for SQLite](https://sqlitebrowser.org/) or [Spatialite-gui](https://www.gaia-gis.it/fossil/spatialite_gui/index) are recommended.
+- **SpatiaLite** — one `.sqlite` file, spatial support from the SpatiaLite extension. The usual choice for a single-user project. The file opens in [DB Browser for SQLite](https://sqlitebrowser.org/) or [spatialite-gui](https://www.gaia-gis.it/fossil/spatialite_gui/index).
+- **PostgreSQL/PostGIS** — for shared or server deployments. The Midvatten tables live in a schema you choose, so several projects can share one server.
 
----
+Both are created from the same `definitions/create_db.sql`, with a small number of dialect-specific lines; see [Backend differences](#backend-differences) below.
 
-## Entity-Relationship Diagram
+Related pages: [[Database-tables]] for every column, [[Database-views]] for the views, [[Database-constraints]] for keys, cascades and triggers, [[Data-domains]] for the `zz_*` lookup tables.
+
+## Design principles
+
+**`obsid` is the key.** Every observation object carries a text identifier you choose, and every measurement refers to it. There are no surrogate object ids to keep track of: an `obsid` is what you type into an import file, what you select on the map, and what a plot is labelled with.
+
+**`obs_points` and `obs_lines` are the two parents.** `obs_points` holds wells, boreholes, springs, gauges and barometers; `obs_lines` holds seismic, VLF and TEM profiles and section lines. Every data table hangs off one of them. The two `obsid` namespaces are independent — a point and a line may share an identifier.
+
+**Children cascade on the parent's `obsid`.** The foreign keys from data tables to `obs_points` and `obs_lines` are declared `ON UPDATE CASCADE ON DELETE CASCADE`. Correcting a mistyped `obsid` on the parent rewrites it everywhere; deleting a parent deletes all of its data. The one exception is `screen`, whose foreign key is a plain reference without cascade clauses. [[Database-constraints]] lists each key and what it means when you edit.
+
+**One reading per `obsid` per second.** The measurement tables are keyed on `obsid` and `date_time`, but a primary key on raw text would let `2024-05-01 08:00:00` and `2024-05-01 08:00` coexist as two readings of the same moment. Unique indexes therefore compare the *parsed instant* rather than the string: `datetime(date_time)` on SpatiaLite, `midv_to_instant(date_time)` on PostgreSQL. Second resolution is what both expressions produce, so two readings for the same point within the same second collide on either backend. A `date_time` that cannot be parsed evaluates to NULL and escapes the index rather than blocking the insert.
+
+**`date_time` is stored raw.** The column is text and holds the timestamp as the import produced it. The plugin does not rewrite it into a canonical form, so what you exported from a logger is what you can read back. The time zone those strings are expressed in is recorded once per table in `about_db`, not per row, and no offset is stored on the value itself.
+
+**Data domains guide, they rarely enforce.** The `zz_*` tables carry the vocabularies and the plot styles. Only three links are actual foreign keys; the rest are conventions, so an unrecognised code renders with a fallback style instead of rejecting your data. See [[Data-domains]].
+
+## Schema version
+
+This release creates and expects schema version **1.11.1**. The version is defined in `definitions/db_defs.py`; the plugin warns in the message bar when it opens a database older than that. To bring an existing database up to date, see [Upgrading a 1.x database](Installation#upgrading-a-1x-database).
+
+| Version | Change |
+|---|---|
+| 1.9.0 | `tem_data` added. `w_qual_logger`, `s_qual_lab` and `spatial_history` became regular tables in every new database instead of optional extras. |
+| 1.10.0 | `w_logger_series` added; `w_levels_logger` gained `series_id` and `created_at` and lost `source`, which moved to the series row. `s_qual_lab` promoted to a standard schema table. |
+| 1.11.0 | Expression-based unique indexes on the tables keyed by `date_time`, so uniqueness is decided by the parsed instant rather than the raw string. |
+| 1.11.1 | `midv_to_instant()` created on PostgreSQL before the index block, and the unique indexes normalised to use it. This is the version this release creates. |
+
+## Diagram: observation objects, levels and history
 
 ```mermaid
 erDiagram
-    obs_points ||--o{ w_levels : "obsid"
-    obs_points ||--o{ w_levels_logger : "obsid"
-    obs_points ||--o{ w_logger_series : "obsid"
-    w_logger_series ||--o{ w_levels_logger : "series_id"
-    obs_points ||--o{ screen : "obsid"
-    screen }o--o| zz_screen_plots : "screenshort"
-    obs_points ||--o{ stratigraphy : "obsid"
-    obs_points ||--o{ w_qual_lab : "obsid"
-    obs_points ||--o{ w_qual_field : "obsid"
-    obs_points ||--o{ w_flow : "obsid"
-    obs_points ||--o{ meteo : "obsid"
-    obs_points ||--o{ comments : "obsid"
-    obs_points ||--o{ s_qual_lab : "obsid"
-    obs_points ||--o{ w_qual_logger : "obsid"
-    obs_points ||--o{ spatial_history : "obsid"
-    obs_lines ||--o{ seismic_data : "obsid"
-    obs_lines ||--o{ vlf_data : "obsid"
-    obs_lines ||--o{ tem_data : "obsid"
-    obs_lines ||--o{ profile_images : "obsid"
-    stratigraphy }o--o| zz_strat : "geoshort"
-    obs_points }o--o| zz_capacity : "capacity"
-    w_flow }o--o| zz_flowtype : "flowtype"
-    meteo }o--o| zz_meteoparam : "parameter"
+    obs_points {
+        text obsid PK
+        point geometry
+    }
+    obs_lines {
+        text obsid PK
+        linestring geometry
+    }
+    obs_points ||--o{ w_levels : obsid
+    obs_points ||--o{ w_logger_series : obsid
+    obs_points ||--o{ w_levels_logger : obsid
+    w_logger_series ||--o{ w_levels_logger : series_id
+    obs_points ||--o{ stratigraphy : obsid
+    obs_points ||--o{ screen : obsid
+    obs_points ||--o{ comments : obsid
+    obs_points ||--o{ spatial_history : obsid
 ```
 
----
+`w_levels_logger` is reached two ways: every row belongs to an `obs_points` row, and a row imported by the plugin also belongs to a `w_logger_series` row. `series_id` is nullable, so rows inserted with plain SQL and no series are still valid.
 
-## Tables overview
+## Diagram: quality, flow, geophysics and lookups
 
-### Core observation objects
+```mermaid
+erDiagram
+    obs_points ||--o{ w_qual_lab : obsid
+    obs_points ||--o{ w_qual_field : obsid
+    obs_points ||--o{ w_qual_logger : obsid
+    obs_points ||--o{ s_qual_lab : obsid
+    obs_points ||--o{ w_flow : obsid
+    obs_points ||--o{ meteo : obsid
+    obs_points ||--o{ zz_interlab4_obsid_assignment : obsid
+    obs_lines ||--o{ seismic_data : obsid
+    obs_lines ||--o{ vlf_data : obsid
+    obs_lines ||--o{ tem_data : obsid
+    obs_lines ||--o{ profile_images : obsid
+    zz_flowtype ||--o{ w_flow : flowtype
+    zz_meteoparam ||--o{ meteo : parameter
+    zz_capacity ||--o| zz_capacity_plots : capacity
+```
 
-| Table | Description |
-|---|---|
-| **obs_points** | Observation points — the central table. All measurement tables link to this via `obsid`. |
-| **obs_lines** | Observation lines (e.g. seismic profiles). |
+Both diagrams show foreign keys only. Links to `zz_*` tables other than `w_flow.flowtype → zz_flowtype`, `meteo.parameter → zz_meteoparam` and `zz_capacity_plots.capacity → zz_capacity` are conventions, not foreign keys — `stratigraphy.geoshort → zz_strat`, `screen.screenshort → zz_screen_plots`, `obs_points.capacity → zz_capacity` and every `staff` column are all unenforced lookups. `zz_interlab4_obsid_assignment` carries the `zz_` prefix but is not a data domain: it maps laboratory sampling-point names onto obsids and its `obsid` column is a real cascading foreign key.
 
-### Water levels
+## Backend differences
 
-| Table | Description |
-|---|---|
-| **w_levels** | Manual water level measurements. |
-| **w_levels_logger** | Automatic water level readings from loggers (time series). |
-| **w_logger_series** | Logger deployment series metadata. Groups logger rows and stores instrument serial, source, and description. |
+The same schema, with these differences.
 
-### Well construction
+| | SpatiaLite | PostgreSQL/PostGIS |
+|---|---|---|
+| Storage | one `.sqlite` file | a schema inside a server database, created if missing |
+| Auto-increment `id` | `INTEGER PRIMARY KEY AUTOINCREMENT` | `SERIAL` |
+| Geometry column | `AddGeometryColumn(...)` | `ALTER TABLE ... ADD COLUMN geometry geometry(Point, <srid>)` |
+| Row identity for QGIS | `ROWID` | `ctid` |
+| Timestamp normalisation in indexes | built-in `datetime(date_time)` | `midv_to_instant(date_time)`, a plpgsql function the plugin creates |
+| Coordinate ↔ geometry sync | four `CREATE TRIGGER` statements | four plpgsql functions plus their triggers |
+| Foreign key enforcement | off by default; the plugin issues `PRAGMA foreign_keys = ON` | always enforced |
+| Median in plots and reports | computed with a plain SQL query, no database function | a `median()` aggregate created at database creation, from `insert_functions_postgis.sql` (or `insert_functions_postgis_pg17.sql` on PostgreSQL 17 and later) |
+| `view_obs_points` / `view_obs_lines` | created on request, and registered in `views_geometry_columns` with `rowid` | not created — PostGIS does not need them |
 
-| Table | Description |
-|---|---|
-| **screen** | Well screen/filter intervals — depth top/bottom and screen type per obsid. |
-| **stratigraphy** | Stratigraphy (geology) layers from drillings. |
+**`rowid` in views.** QGIS needs a stable integer key to treat a view as an editable layer. Every SpatiaLite view the plugin creates therefore selects `a.rowid AS rowid` and is registered in `views_geometry_columns` with `rowid` as the view row id. The PostGIS definitions of the same views omit that column. See [[Database-views]].
 
-### Water quality
+**`midv_to_instant()`.** On PostgreSQL the unique indexes need an `IMMUTABLE` function that returns NULL instead of raising on an unparseable string, mirroring what SQLite's `datetime()` does. `midv_to_instant(text) RETURNS timestamp` is that function. It is created inline by the plugin before the index block rather than from a `.sql` file, because the file loader splits statements on `;` and would truncate the function body. Databases upgraded with `definitions/upgrade_postgresql_ai_test.sql` get the same function.
 
-| Table | Description |
-|---|---|
-| **w_qual_lab** | Laboratory water quality analysis results. |
-| **w_qual_field** | Field water quality measurements. |
-| **w_qual_logger** | Water quality from logger measurements (conductivity, temp, etc.). |
-| **s_qual_lab** | Soil sample laboratory analysis results. |
+## Legacy design
 
-### Water flow
-
-| Table | Description |
-|---|---|
-| **w_flow** | Water flow readings (flowtype: Momflow, Aveflow, Accvol). |
-
-### Geophysics
-
-| Table | Description |
-|---|---|
-| **seismic_data** | Interpreted data from seismic investigations (linked to obs_lines). |
-| **vlf_data** | Raw VLF (Very Low Frequency) measurement data (linked to obs_lines). |
-| **tem_data** | TEM2Go inversion model data per obs_line — visualised as colour-mapped cross-sections in the Section Plot. |
-| **profile_images** | Background images (e.g. geophysical cross-sections) linked to obs_lines with extent and optional pixel-crop — rendered behind section plot data. |
-
-### Environment
-
-| Table | Description |
-|---|---|
-| **meteo** | Meteorological observations (e.g. barometric pressure from Baro-Diver loggers). |
-| **comments** | Free-text comments linked to observation points. |
-| **spatial_history** | Historical east/north/elevation entries for obs_points — records positional changes over time. |
-
-### Data domains (lookup tables)
-
-| Table | Description |
-|---|---|
-| **zz_strat** | Stratigraphy class codes (geoshort) with colors and hatch patterns. |
-| **zz_stratigraphy_plots** | Plot colors and symbols for stratigraphy visualization. |
-| **zz_capacity** | Well capacity class codes and descriptions. |
-| **zz_capacity_plots** | Colors for capacity visualization. |
-| **zz_screen_plots** | Screen plot colors and hatch patterns for section plot. |
-| **zz_flowtype** | Water flow type codes. |
-| **zz_meteoparam** | Meteorological parameter codes. |
-| **zz_staff** | Field staff names for import. |
-| **zz_interlab4_obsid_assignment** | Cached obsid assignments for Interlab4 import. |
-
-### System / metadata
-
-| Table | Description |
-|---|---|
-| **about_db** | Database metadata and column descriptions. |
-| **spatial_history** | Spatial history log for obs_points geometry changes. |
-
----
-
-## Cascading deletes and renames
-
-All foreign keys from data tables back to `obs_points` and `obs_lines` have `ON DELETE CASCADE` and `ON UPDATE CASCADE`. This has two important consequences:
-
-**Renaming an obsid** — if you update the `obsid` field of a row in `obs_points` or `obs_lines` (e.g. to correct a typo), the change propagates automatically to all related tables (`w_levels`, `stratigraphy`, `w_qual_lab`, `screen`, `w_logger_series`, etc.). No manual updates of child rows are needed.
-
-**Deleting an observation point or line** — deleting a row from `obs_points` or `obs_lines` **permanently deletes all related data** across every table that references it. This includes water levels, logger series, stratigraphy, water quality, screen data, comments, and more. There is no undo. Make sure the deletion is intentional before confirming.
-
-> In v1.x, attempting to delete an obs_point with related data would fail with a foreign key constraint error, protecting the data. In 1.9.0, the delete succeeds and takes all child rows with it.
-
----
-
-## Database views
-
-Spatial views are loaded as default layers in QGIS and provide filtered subsets of observation points that have specific data types:
-
-| View | Description |
-|---|---|
-| **obs_p_w_lvl** | obs_points that have manual water level data in `w_levels` |
-| **obs_p_w_lvl_logger** | obs_points that have logger data in `w_levels_logger` |
-| **obs_p_w_strat** | obs_points that have stratigraphy data |
-| **obs_p_w_qual_lab** | obs_points that have lab water quality data |
-| **obs_p_w_qual_field** | obs_points that have field water quality data |
-| **w_lvls_last_geom** | Latest water level measurement per obs_point with geometry |
-| **w_levels_geom** | All water level measurements joined with obs_points geometry |
-| **w_qual_lab_geom** | Water quality lab data with geometry |
-| **w_qual_field_geom** | Water quality field data with geometry |
-| **w_flow_momflow** | `w_flow` filtered to `flowtype = 'Momflow'` |
-| **w_flow_aveflow** | `w_flow` filtered to `flowtype = 'Aveflow'` |
-| **w_flow_accvol** | `w_flow` filtered to `flowtype = 'Accvol'` |
-
-For full column descriptions, see [[database-tables|Database-tables]] and [[database-views|Database-views]].
-
----
-
-## Legacy database design
-
-The database design used in Midvatten plugin version 1.3.3 and earlier is documented on the [Legacy database historical](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Legacy-database-historical) page.
+The database design used by Midvatten 1.3.3 and earlier is kept on [[Legacy-database-historical]] for reference. Do not use it as documentation for this release.
