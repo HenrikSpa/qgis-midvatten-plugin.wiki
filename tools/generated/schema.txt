@@ -1,0 +1,547 @@
+## about_db
+
+A status log for the tables in the db
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| id | integer | PK |  |
+| tablename | text |  | Name of a table in the db |
+| columnname | text |  | Name of column |
+| data_type | text |  | Data type of the column |
+| not_null | text |  | 1 if NULL-values isn't allowed |
+| default_value | text |  | The default value of the column |
+| primary_key | text |  | The primary key order number if column is a primary key |
+| foreign_key | text |  | Foreign key table(foreign key column) |
+| description | text |  | Description for column or table |
+| upd_date | text |  | Date for last update |
+| upd_sign | text |  | Person responsible for update |
+
+## comments
+
+Comments connected to obsids
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| date_time | text | PK, NOT NULL | Date and Time for the comment |
+| comment | text | NOT NULL | Comment |
+| staff | text | NOT NULL | Staff who made the comment |
+| type | text |  | Can be used to distinguish different types of comments |
+
+Unique: `obsid`
+
+## meteo
+
+meteorological observations
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| instrumentid | text | PK, NOT NULL | Instrument ID |
+| parameter | text | PK, NOT NULL, FK → zz_meteoparam.parameter | The meteorological parameter |
+| date_time | text | PK, NOT NULL | Date and Time for the observation |
+| reading_num | double |  | Value (real number) reading for the parameter |
+| reading_txt | text |  | Value as text (ex. can contain '>' and '<') |
+| unit | text |  | Unit corresponding to the value reading |
+| comment | text |  | Comment |
+
+Unique: `obsid, parameter, instrumentid`
+
+## obs_lines
+
+One of the two main tables. This table holds all line observation objects.
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | PK, NOT NULL | ID for observation line |
+| name | text |  | Ordinary name for the observation |
+| place | text |  | Place for the observation |
+| type | text |  | Type of observation |
+| source | text |  | The origin for the observation |
+| geometry | linestring |  |  |
+
+## obs_points
+
+One of the two main tables. This table holds all point observation objects.
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | PK, NOT NULL | ID for the observation point |
+| name | text |  | Ordinary name for the observation |
+| place | text |  | Place for the observation. E.g. estate |
+| type | text |  | Type of observation |
+| length | double |  | Borehole length from ground surface to bottom (equals to depth if vertical) |
+| drillstop | text |  | Drill stop (ex 'Driven to bedrock') |
+| diam | double |  | Inner diameter for casing or upper part of borehole |
+| material | text |  | Well material |
+| screen | text |  | Type of well screen |
+| capacity | text |  | Well capacity |
+| drilldate | text |  | Date when drilling was completed |
+| wmeas_yn | integer |  | 1/0 if water level is to be measured for this point or not |
+| wlogg_yn | integer |  | 1/0 if water level if borehole is equipped with a logger or not |
+| east | double |  | Eastern coordinate (in the corresponding CRS) |
+| north | double |  | Northern coordinate (in the corresponding CRS) |
+| ne_accur | double |  | Approximate inaccuracy for coordinates |
+| ne_source | text |  | Source for the given position |
+| h_toc | double |  | Elevation (masl) for the measuring point |
+| h_tocags | double |  | Distance from Measuring point to Ground Surface (m) |
+| h_gs | double |  | Ground Surface level (m). |
+| h_accur | double |  | Inaccuracy (m) for Measuring Point level |
+| h_syst | text |  | Reference system for elevation |
+| h_source | text |  | Source for the measuring point elevation (consultancy report or similar) |
+| source | text |  | The source for the observation point |
+| com_onerow | text |  | Onerow comment |
+| com_html | text |  | Multiline formatted comment in html format |
+| geometry | point |  |  |
+
+## profile_images
+
+Image files linked to obs_lines
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| id | integer | PK |  |
+| obsid | text | NOT NULL, FK → obs_lines.obsid (ON DELETE CASCADE) | Obsid linked to obs_lines.obsid |
+| alias | text | NOT NULL | The name used in SectionPlot |
+| path | text | NOT NULL | Path to image. |
+| clip_left_right_top_bottom | text |  | A list of pixels to clip the image with before using it. Ex. [54, 2052, 38, 589] |
+| extent_left_right_top_bottom | text | NOT NULL | A list with the image extent in meters relative to the linked obs_lines.obsid line after clip, ex [0.0, 500.0, 40.0, -60.0] |
+| source | text |  | Reference for the image (consultancy report or similar) |
+| comment | text |  | Additional info |
+
+Unique: `obsid, alias`
+
+## s_qual_lab
+
+Soil sample analyses
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) |  |
+| depth | double |  |  |
+| report | text | PK, NOT NULL |  |
+| project | text |  |  |
+| staff | text |  |  |
+| date_time | text |  |  |
+| anameth | text |  |  |
+| parameter | text | PK, NOT NULL |  |
+| reading_num | double |  |  |
+| reading_txt | text |  |  |
+| unit | text |  |  |
+| comment | text |  |  |
+
+## screen
+
+Structured screen/filter intervals per obsid
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| id | integer | PK |  |
+| obsid | text | NOT NULL, FK → obs_points.obsid | Obsid linked to obs_points.obsid |
+| screenid | integer | NOT NULL | Screen sequence number per obsid |
+| depthtop | double |  | Top of the screen in m from ground surface |
+| depthbot | double |  | Bottom of the screen in m from ground surface |
+| diam_inner | double |  | Inner diameter of the screen in meters |
+| diam_outer | double |  | Outer diameter of the screen in meters |
+| screenshort | text |  | Short code used for legend label and style lookup |
+| screen | text |  | Full free-text description |
+| comment | text |  | Additional notes |
+
+Unique: `obsid, screenid`
+
+## seismic_data
+
+Interpreted data from seismic measurements
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | PK, NOT NULL, FK → obs_lines.obsid (ON DELETE CASCADE) | Obsid linked to obs_lines.obsid |
+| length | double | PK, NOT NULL | Length along line |
+| ground | double |  | Ground surface level |
+| bedrock | double |  | Interpreted level for bedrock surface |
+| gw_table | double |  | Interpreted level for limit between unsaturated/saturated conditions |
+| comment | text |  | Additional info |
+
+## spatial_history
+
+Spatial history for obs_points
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| id | integer | PK |  |
+| obsid | text | NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) |  |
+| valid_from_date | text | NOT NULL |  |
+| east | double |  |  |
+| north | double |  |  |
+| ne_accur | double |  |  |
+| ne_source | text |  |  |
+| h_toc | double |  |  |
+| h_tocags | double |  |  |
+| h_gs | double |  |  |
+| h_accur | double |  |  |
+| h_syst | text |  |  |
+| h_source | text |  |  |
+| valid | boolean |  |  |
+
+## stratigraphy
+
+Stratigraphy information from drillings
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| stratid | integer | PK, NOT NULL | Stratigraphy layer ID for the OBSID |
+| depthtop | double |  | Top of the layer in m from ground surface |
+| depthbot | double |  | Bottom of the layer in m from ground surface |
+| geology | text |  | Full description of geology |
+| geoshort | text |  | Short description of geology |
+| capacity | text |  | Well development at the layer |
+| development | text |  | Well development - Is the flushed water clear and free of suspended solids? |
+| comment | text |  | Comment |
+
+## tem_data
+
+Raw data from TEM2Go Inversion Models
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| id | integer | PK |  |
+| obsid | text | NOT NULL, FK → obs_lines.obsid (ON DELETE CASCADE) | Obsid linked to obs_lines.obsid |
+| inversion_name | text | NOT NULL | Name of the model |
+| length | double | NOT NULL | Length along line |
+| elevation | double |  | Elevation (masl) for top layer |
+| data_fit | double |  | Data fit |
+| doi | double |  | Depth of investigation (data is unreliable below this depth) |
+| thickness | text |  | String list with thickness of layers in meters, ex for inversion with 3 layers: [1.0, 4.0, 5.0] |
+| resistivity | text |  | String list with resistivity of the layers, ex for inversion with 3 layers: [29.5, 150.4, 1001.6] |
+| comment | text |  | Additional info |
+
+Unique: `obsid, inversion_name, length`
+
+## vlf_data
+
+Raw data from VLF measurements
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | PK, NOT NULL, FK → obs_lines.obsid (ON DELETE CASCADE) | Obsid linked to obs_lines.obsid |
+| length | double | PK, NOT NULL | Length along line |
+| real_comp | double |  | Raw data real component (in-phase(%)) |
+| imag_comp | double |  | Raw data imaginary component |
+| comment | text |  | Additional info |
+
+## w_flow
+
+Water flow
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| instrumentid | text | PK, NOT NULL | Instrument Id |
+| flowtype | text | PK, NOT NULL, FK → zz_flowtype.type | Flowtype must correspond to type in flowtypes |
+| date_time | text | PK, NOT NULL | Date and Time for the observation |
+| reading | double |  | Value (real number) reading for the flow rate |
+| unit | text |  | Unit corresponding to the value reading |
+| comment | text |  | Comment |
+
+Unique: `obsid, flowtype, instrumentid`
+
+## w_levels
+
+Manual water level measurements
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| date_time | text | PK, NOT NULL | Date and Time for the observation |
+| meas | double |  | Distance from measuring point to water level |
+| h_toc | double |  | Elevation (masl) for the measuring point at the particular date_time (measuring point elevation may vary by time) |
+| level_masl | double |  | Water level elevation (masl) calculated from measuring point and distance from measuring point to water level |
+| comment | text |  | Comment |
+
+Unique: `obsid`
+
+## w_levels_logger
+
+Automatic water level readings
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| date_time | text | PK, NOT NULL | Date and Time for the observation |
+| head_cm | double |  | Pressure (cm water column) on pressure transducer |
+| temp_degc | double |  | Temperature degrees C |
+| cond_mscm | double |  | Electrical conductivity mS/cm |
+| level_masl | double |  | Corresponding Water level elevation (masl) |
+| comment | text |  | Comment |
+| series_id | integer | FK → w_logger_series.id (ON DELETE CASCADE) | Links to w_logger_series.id. Nullable so direct SQL inserts without a series still work. Plugin imports set it to group rows for revert. |
+| created_at | text | NOT NULL | Timestamp for when the row entered the database. Set by Python to a single batch timestamp on plugin imports. Falls back to the column default for direct SQL inserts. |
+
+Unique: `obsid`
+
+## w_logger_series
+
+Logger deployment series. Groups rows in w_levels_logger (and w_qual_logger in a follow-up plan) that belong together, so batch-level metadata is stored once and a whole batch can be reverted by deleting the series row.
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| id | integer | PK |  |
+| obsid | text | NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| source | text |  | Free-text provenance (moved from w_levels_logger.source). Not a uniqueness key - different series may reuse the same source text. |
+| instrument | text |  | Optional instrument description or serial |
+| description | text |  | Short description, e.g. filename or logger position |
+| comment | text |  | Longer free-form notes |
+
+## w_qual_field
+
+Water quality from field measurements
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| staff | text |  | Field staff |
+| date_time | text | PK, NOT NULL | Date and Time for the observation |
+| instrument | text |  | Instrument ID |
+| parameter | text | PK, NOT NULL | Measured parameter |
+| reading_num | double |  | Value as real number |
+| reading_txt | text |  | Value as text (ex. can contain '>' and '<') |
+| unit | text | PK | Unit |
+| depth | double |  | The depth at which the measurement was done |
+| comment | text |  | Comment |
+
+Unique: `obsid, parameter`
+
+## w_qual_lab
+
+Water quality from laboratory analysis
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| depth | double |  | Depth (m below h_gs) from where sample is taken |
+| report | text | PK, NOT NULL | Report no from laboratory |
+| project | text |  | Project number |
+| staff | text |  | Field staff |
+| date_time | text |  | Date and Time for the observation |
+| anameth | text |  | Analysis method |
+| parameter | text | PK, NOT NULL | Measured parameter |
+| reading_num | double |  | Value as real number |
+| reading_txt | text |  | Value as text (ex. can contain '>' and '<') |
+| unit | text |  | Unit |
+| comment | text |  | Comment |
+
+## w_qual_logger
+
+Water quality from logger measurements
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) |  |
+| date_time | text | PK, NOT NULL |  |
+| instrument | text | PK |  |
+| parameter | text | PK, NOT NULL |  |
+| reading_num | double |  |  |
+| unit | text | PK |  |
+| comment | text |  |  |
+
+Unique: `obsid, parameter, instrument`
+
+## zz_capacity
+
+Data domain for capacity classes used by the plugin
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| capacity | text | PK, NOT NULL | Water capacity (ex. in the range 1-6) |
+| explanation | text | NOT NULL | Description of water capacity classes |
+
+## zz_capacity_plots
+
+Data domain for capacity plot colors used by the plugin
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| capacity | text | PK, NOT NULL, FK → zz_capacity.capacity | Water capacity (ex. in the range 1-6) |
+| color_qt | text | NOT NULL | Hatchcolor codes for Qt plots |
+
+## zz_flowtype
+
+Data domain for flowtypes in table w_flow
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| type | text | PK, NOT NULL | Allowed flowtypes |
+| explanation | text |  | Explanation of the flowtypes |
+
+## zz_interlab4_obsid_assignment
+
+Assign obsids automatically during interlab4 import
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| specifik_provplats | text | PK, NOT NULL | The attribute Specifik Provplats from interlab4 file format. |
+| provplatsnamn | text | PK, NOT NULL | The attribute Provplatsnamn from interlab4 file format. |
+| obsid | text | NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+
+## zz_meteoparam
+
+Data domain for meteorological parameters in meteo
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| parameter | text | PK, NOT NULL | Allowed meteorological parameters |
+| explanation | text |  | Explanation of the parameters |
+
+## zz_screen_plots
+
+Data domain for screen plot colors and patterns used by section plot
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| screenshort | text | PK, NOT NULL |  |
+| color_mplot | text |  | matplotlib fill color ('none' for transparent) |
+| edgecolor_mplot | text |  | matplotlib border + hatch color (typically 'black') |
+| hatch_mplot | text |  | matplotlib hatch pattern (e.g. '///', '|||', 'xx') |
+| linewidth_mplot | double |  | matplotlib border line width |
+
+## zz_staff
+
+Data domain for field staff used when importing data
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| staff | text | PK, NOT NULL | Initials of the field staff |
+| name | text |  | Name of the field staff |
+
+## zz_strat
+
+Data domain for stratigraphy classes
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| geoshort | text | PK, NOT NULL | Abbreviation for the strata (stratigraphy class) |
+| strata | text | NOT NULL | clay etc |
+
+## zz_stratigraphy_plots
+
+Data domain for stratigraphy plot colors and symbols used by the plugin
+
+| Column | Type | Constraints | Description |
+|---|---|---|---|
+| strata | text | PK, NOT NULL | clay etc |
+| color_mplot | text | NOT NULL | Color codes for matplotlib plots |
+| hatch_mplot | text | NOT NULL | Hatch codes for matplotlib plots |
+| color_qt | text | NOT NULL | Color codes for Qt plots |
+| brush_qt | text | NOT NULL | Brush types for Qt plots |
+
+## Views
+
+- `geom_cols_ref_sys`
+- `obs_p_w_lvl`
+- `obs_p_w_lvl_logger`
+- `obs_p_w_qual_field`
+- `obs_p_w_qual_lab`
+- `obs_p_w_strat`
+- `spatial_ref_sys_all`
+- `vector_layers`
+- `vector_layers_auth`
+- `vector_layers_field_infos`
+- `vector_layers_statistics`
+- `view_obs_lines`
+- `view_obs_points`
+- `w_flow_accvol`
+- `w_flow_aveflow`
+- `w_flow_momflow`
+- `w_levels_geom`
+- `w_lvls_last_geom`
+- `w_qual_field_geom`
+- `w_qual_lab_geom`
+
+## Triggers
+
+- `after_insert_obs_points_coords_fr_geom` on `obs_points`
+- `after_insert_obs_points_geom_fr_coords` on `obs_points`
+- `after_update_obs_points_coords_fr_geom` on `obs_points`
+- `after_update_obs_points_geom_fr_coords` on `obs_points`
+- `gcau_f_geometry_column_insert` on `geometry_columns_auth`
+- `gcau_f_geometry_column_update` on `geometry_columns_auth`
+- `gcau_f_table_name_insert` on `geometry_columns_auth`
+- `gcau_f_table_name_update` on `geometry_columns_auth`
+- `gcfi_f_geometry_column_insert` on `geometry_columns_field_infos`
+- `gcfi_f_geometry_column_update` on `geometry_columns_field_infos`
+- `gcfi_f_table_name_insert` on `geometry_columns_field_infos`
+- `gcfi_f_table_name_update` on `geometry_columns_field_infos`
+- `gcs_f_geometry_column_insert` on `geometry_columns_statistics`
+- `gcs_f_geometry_column_update` on `geometry_columns_statistics`
+- `gcs_f_table_name_insert` on `geometry_columns_statistics`
+- `gcs_f_table_name_update` on `geometry_columns_statistics`
+- `gctm_f_geometry_column_insert` on `geometry_columns_time`
+- `gctm_f_geometry_column_update` on `geometry_columns_time`
+- `gctm_f_table_name_insert` on `geometry_columns_time`
+- `gctm_f_table_name_update` on `geometry_columns_time`
+- `geometry_columns_coord_dimension_insert` on `geometry_columns`
+- `geometry_columns_coord_dimension_update` on `geometry_columns`
+- `geometry_columns_f_geometry_column_insert` on `geometry_columns`
+- `geometry_columns_f_geometry_column_update` on `geometry_columns`
+- `geometry_columns_f_table_name_insert` on `geometry_columns`
+- `geometry_columns_f_table_name_update` on `geometry_columns`
+- `geometry_columns_geometry_type_insert` on `geometry_columns`
+- `geometry_columns_geometry_type_update` on `geometry_columns`
+- `ggi_obs_lines_geometry` on `obs_lines`
+- `ggi_obs_points_geometry` on `obs_points`
+- `ggu_obs_lines_geometry` on `obs_lines`
+- `ggu_obs_points_geometry` on `obs_points`
+- `tmd_obs_lines_geometry` on `obs_lines`
+- `tmd_obs_points_geometry` on `obs_points`
+- `tmi_obs_lines_geometry` on `obs_lines`
+- `tmi_obs_points_geometry` on `obs_points`
+- `tmu_obs_lines_geometry` on `obs_lines`
+- `tmu_obs_points_geometry` on `obs_points`
+- `vtgc_coord_dimension_insert` on `virts_geometry_columns`
+- `vtgc_coord_dimension_update` on `virts_geometry_columns`
+- `vtgc_geometry_type_insert` on `virts_geometry_columns`
+- `vtgc_geometry_type_update` on `virts_geometry_columns`
+- `vtgc_virt_geometry_insert` on `virts_geometry_columns`
+- `vtgc_virt_geometry_update` on `virts_geometry_columns`
+- `vtgc_virt_name_insert` on `virts_geometry_columns`
+- `vtgc_virt_name_update` on `virts_geometry_columns`
+- `vtgcau_virt_geometry_insert` on `virts_geometry_columns_auth`
+- `vtgcau_virt_geometry_update` on `virts_geometry_columns_auth`
+- `vtgcau_virt_name_insert` on `virts_geometry_columns_auth`
+- `vtgcau_virt_name_update` on `virts_geometry_columns_auth`
+- `vtgcfi_virt_geometry_insert` on `virts_geometry_columns_field_infos`
+- `vtgcfi_virt_geometry_update` on `virts_geometry_columns_field_infos`
+- `vtgcfi_virt_name_insert` on `virts_geometry_columns_field_infos`
+- `vtgcfi_virt_name_update` on `virts_geometry_columns_field_infos`
+- `vtgcs_virt_geometry_insert` on `virts_geometry_columns_statistics`
+- `vtgcs_virt_geometry_update` on `virts_geometry_columns_statistics`
+- `vtgcs_virt_name_insert` on `virts_geometry_columns_statistics`
+- `vtgcs_virt_name_update` on `virts_geometry_columns_statistics`
+- `vw_del_obs_lines` on `view_obs_lines`
+- `vw_del_obs_points` on `view_obs_points`
+- `vw_ins_obs_lines` on `view_obs_lines`
+- `vw_ins_obs_points` on `view_obs_points`
+- `vw_upd_obs_lines` on `view_obs_lines`
+- `vw_upd_obs_points` on `view_obs_points`
+- `vwgc_f_geometry_column_insert` on `views_geometry_columns`
+- `vwgc_f_geometry_column_update` on `views_geometry_columns`
+- `vwgc_f_table_name_insert` on `views_geometry_columns`
+- `vwgc_f_table_name_update` on `views_geometry_columns`
+- `vwgc_view_geometry_insert` on `views_geometry_columns`
+- `vwgc_view_geometry_update` on `views_geometry_columns`
+- `vwgc_view_name_insert` on `views_geometry_columns`
+- `vwgc_view_name_update` on `views_geometry_columns`
+- `vwgc_view_rowid_insert` on `views_geometry_columns`
+- `vwgc_view_rowid_update` on `views_geometry_columns`
+- `vwgcau_view_geometry_insert` on `views_geometry_columns_auth`
+- `vwgcau_view_geometry_update` on `views_geometry_columns_auth`
+- `vwgcau_view_name_insert` on `views_geometry_columns_auth`
+- `vwgcau_view_name_update` on `views_geometry_columns_auth`
+- `vwgcfi_view_geometry_insert` on `views_geometry_columns_field_infos`
+- `vwgcfi_view_geometry_update` on `views_geometry_columns_field_infos`
+- `vwgcfi_view_name_insert` on `views_geometry_columns_field_infos`
+- `vwgcfi_view_name_update` on `views_geometry_columns_field_infos`
+- `vwgcs_view_geometry_insert` on `views_geometry_columns_statistics`
+- `vwgcs_view_geometry_update` on `views_geometry_columns_statistics`
+- `vwgcs_view_name_insert` on `views_geometry_columns_statistics`
+- `vwgcs_view_name_update` on `views_geometry_columns_statistics`

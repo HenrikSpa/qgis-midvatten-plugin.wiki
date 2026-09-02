@@ -85,7 +85,7 @@ def render(conn: sqlite3.Connection, comments: dict[str, dict[str, str]]) -> str
         "'spatialite_history','views_geometry_columns','virts_geometry_columns','data_licenses','layer_styles') "
         "AND name NOT LIKE '%_auth' AND name NOT LIKE '%_statistics' AND name NOT LIKE '%_field_infos' "
         "AND name NOT LIKE 'vector_%' AND name NOT LIKE 'raster_%' AND name NOT LIKE 'topology%' AND name NOT LIKE 'networks%' "
-        "AND name NOT LIKE 'stored_%' AND name NOT LIKE 'iso_metadata%' AND name NOT LIKE 'wms_%' AND name NOT LIKE 'SE_%' AND name NOT LIKE 'rl2map_%' "
+        "AND name NOT LIKE 'stored_%' AND name NOT LIKE 'iso_metadata%' AND name NOT LIKE 'wms_%' AND name NOT GLOB 'SE_*' AND name NOT LIKE 'rl2map_%' "
         "ORDER BY name")]
     for t in tables:
         desc = comments.get(t, {})
