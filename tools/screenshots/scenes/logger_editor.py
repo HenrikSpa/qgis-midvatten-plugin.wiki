@@ -36,7 +36,13 @@ instants with the seconds cut off the timestamp text (three with identical
 values -> "redundant", three with head_cm + 5 -> "conflict", which is what
 makes the Resolve dialog show two buckets), and in a finally block deletes
 them again (they are the only rows whose date_time text is not 19 characters
-long) and recreates the index. The row count is asserted back at 27501.
+long) and recreates the index, and it refuses to start at all if it finds the
+database already dirty from an earlier aborted run. The row count is asserted
+back at 27501.
+
+The manual measurement series the editor plots (and normalizes the logger head
+line against) is w_levels.level_masl, which the tutorial build now fills the
+way the plugin's Calculate w level tool does -- nothing is computed here.
 """
 import sqlite3
 
@@ -78,22 +84,6 @@ FROM (SELECT obsid, date_time, head_cm, temp_degc, series_id
       FROM w_levels_logger WHERE obsid = ? AND length(date_time) = 19
       ORDER BY date_time LIMIT 3 OFFSET ?)
 """
-
-# The tutorial database ships w_levels.level_masl empty on purpose: filling it
-# from obs_points.h_toc is what the Calculate levels tool (the first figure on
-# the Edit data page) does. The logger editor plots w_levels.level_masl as the
-# manual measurement series and normalizes the logger head line against it, so
-# without this step every logger figure would show a bare, unreferenced head
-# line. The scene therefore performs exactly that calculation for OW100 up
-# front and undoes it afterwards, leaving the shipped database untouched.
-CALC_W_LEVELS = """
-UPDATE w_levels
-   SET h_toc = (SELECT h_toc FROM obs_points o WHERE o.obsid = w_levels.obsid),
-       level_masl = (SELECT h_toc FROM obs_points o WHERE o.obsid = w_levels.obsid)
-                    - meas
- WHERE obsid = ? AND meas IS NOT NULL
-"""
-REVERT_W_LEVELS = "UPDATE w_levels SET h_toc = NULL, level_masl = NULL WHERE obsid = ?"
 
 
 # --- small widget helpers ---------------------------------------------
@@ -163,44 +153,32 @@ def _toplevel_by_title(prefix):
 # --- database helpers -------------------------------------------------
 
 
-def _calculate_w_levels():
-    conn = sqlite3.connect(DB, timeout=30)
-    try:
-        filled = conn.execute(
-            "SELECT count(h_toc), count(level_masl) FROM w_levels"
-        ).fetchone()
-        # _revert_w_levels() nulls both columns again, so refuse to run at all
-        # if the shipped database ever starts carrying values here.
-        if filled != (0, 0):
-            raise RuntimeError(
-                f"w_levels already has {filled} non-null h_toc/level_masl;"
-                " this scene may only run on a database where both are empty"
-            )
-        with conn:
-            conn.execute(CALC_W_LEVELS, (OBSID,))
-    finally:
-        conn.close()
-
-
-def _revert_w_levels():
-    conn = sqlite3.connect(DB, timeout=30)
-    try:
-        with conn:
-            conn.execute(REVERT_W_LEVELS, (OBSID,))
-        filled = conn.execute(
-            "SELECT count(h_toc), count(level_masl) FROM w_levels"
-        ).fetchone()
-    finally:
-        conn.close()
-    if filled != (0, 0):
-        raise RuntimeError(f"w_levels not restored: {filled} non-null h_toc/level_masl")
-
-
 def _insert_duplicate_rows():
     """Drop the unique index (it forbids exactly the rows we need), then add
-    six twins of existing instants with the seconds cut off the timestamp."""
+    six twins of existing instants with the seconds cut off the timestamp.
+
+    Refuses to touch a database that is not in its pristine shipped state:
+    leftover short-timestamp rows or a missing unique index mean an earlier
+    run died before its restore, and dropping/inserting again would build on
+    top of that damage."""
     conn = sqlite3.connect(DB, timeout=30)
     try:
+        leftovers = conn.execute(
+            "SELECT count(*) FROM w_levels_logger WHERE obsid = ? AND length(date_time) <> 19",
+            (OBSID,),
+        ).fetchone()[0]
+        has_index = conn.execute(
+            "SELECT count(*) FROM sqlite_master WHERE type = 'index' AND name = ?",
+            (UNIQUE_INDEX,),
+        ).fetchone()[0]
+        if leftovers or not has_index:
+            raise RuntimeError(
+                f"{DB} is dirty ({leftovers} leftover short-timestamp rows for"
+                f" {OBSID}, unique index {UNIQUE_INDEX} present: {bool(has_index)});"
+                " a previous run must have died before restoring it. Rebuild with"
+                " python3 tools/screenshots/shoot.py exec --"
+                " python3 tools/tutorial_data/build.py"
+            )
         with conn:
             conn.execute(f"DROP INDEX IF EXISTS {UNIQUE_INDEX}")
         with conn:
@@ -315,30 +293,26 @@ def _reference_series_figure(ctx, tool):
 
 
 def scene(ctx):
-    _calculate_w_levels()
-    try:
-        tool = ctx.open_action("wlvlloggcalibrate")
-        tool.resize(1500, 900)
-        ctx.wait(800)
+    tool = ctx.open_action("wlvlloggcalibrate")
+    tool.resize(1500, 900)
+    ctx.wait(800)
 
-        _load_obsid(ctx, tool, OBSID)
-        ctx.grab(tool, "edit_loggereditor_overview")
+    _load_obsid(ctx, tool, OBSID)
+    ctx.grab(tool, "edit_loggereditor_overview")
 
-        tab_widget = ctx.find_child(tool, "tab_widget")
-        tab_widget.setCurrentIndex(_tab_index(tab_widget, "Adjust level"))
-        tool.logger_elevation.setText(LOGGER_ELEVATION)
-        ctx.wait(500)
-        ctx.grab(tab_widget, "edit_loggereditor_adjust_level")
+    tab_widget = ctx.find_child(tool, "tab_widget")
+    tab_widget.setCurrentIndex(_tab_index(tab_widget, "Adjust level"))
+    tool.logger_elevation.setText(LOGGER_ELEVATION)
+    ctx.wait(500)
+    ctx.grab(tab_widget, "edit_loggereditor_adjust_level")
 
-        tab_widget.setCurrentIndex(_tab_index(tab_widget, "Series"))
-        ctx.wait(1500)
-        ctx.grab(tab_widget, "edit_loggereditor_series_tab")
+    tab_widget.setCurrentIndex(_tab_index(tab_widget, "Series"))
+    ctx.wait(1500)
+    ctx.grab(tab_widget, "edit_loggereditor_series_tab")
 
-        tab_widget.setCurrentIndex(_tab_index(tab_widget, "Adjust level"))
-        tool.logger_elevation.setText("")
-        ctx.wait(500)
+    tab_widget.setCurrentIndex(_tab_index(tab_widget, "Adjust level"))
+    tool.logger_elevation.setText("")
+    ctx.wait(500)
 
-        _duplicate_figures(ctx, tool)
-        _reference_series_figure(ctx, tool)
-    finally:
-        _revert_w_levels()
+    _duplicate_figures(ctx, tool)
+    _reference_series_figure(ctx, tool)

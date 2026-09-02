@@ -4,8 +4,9 @@
   python3 tools/tutorial_data/build.py --src tutorial_data/source --out tutorial_data/build
 
 Creates tutorial.sqlite with plugin 1.9.0's own NewDb, imports the aligned
-CSVs through MidvDataImporter, adds logger series, screens, TEM, a profile
-image and a DEM, and writes the native import files with writers.py.
+CSVs through MidvDataImporter, calculates w_levels.h_toc/level_masl the way
+the plugin's Calculate w level tool does, adds logger series, screens, TEM, a
+profile image and a DEM, and writes the native import files with writers.py.
 """
 from __future__ import annotations
 
@@ -103,6 +104,35 @@ def add_logger_series(dbpath: Path, series: dict[str, list[writers.LoggerRow]]) 
                          [(obsid, f"{dt:%Y-%m-%d %H:%M:%S}", h, t, sid) for dt, h, t in series[obsid]])
     conn.commit()
     conn.close()
+
+
+def calculate_w_levels(dbpath: Path) -> dict:
+    """Fill w_levels.h_toc and level_masl, exactly as the plugin's "Calculate
+    w level from manual measurements" tool does (tools/calculate_level.py).
+
+    That tool runs two statements: first it copies obs_points.h_toc into every
+    w_levels row that has a measurement, then it computes
+    level_masl = h_toc - meas for the rows that got an h_toc. No rounding, and
+    h_toc is written whether or not it already had a value (its "Overwrite
+    previous calculations" checkbox, on by default, only controls whether rows
+    that already have a level_masl are recomputed -- here nothing has one yet).
+    Doing it at build time means the shipped tutorial database has the manual
+    water levels a reader needs for the logger editor's calibration figures.
+    """
+    conn = sqlite3.connect(dbpath)
+    try:
+        with conn:
+            h_toc = conn.execute(
+                "UPDATE w_levels SET h_toc = (SELECT obs_points.h_toc FROM obs_points"
+                " WHERE w_levels.obsid = obs_points.obsid) WHERE meas IS NOT NULL"
+            ).rowcount
+            level_masl = conn.execute(
+                "UPDATE w_levels SET level_masl = h_toc - meas"
+                " WHERE h_toc IS NOT NULL AND meas IS NOT NULL"
+            ).rowcount
+    finally:
+        conn.close()
+    return {"h_toc": h_toc, "level_masl": level_masl}
 
 
 SEISMIC_LINES = {  # obsid, WNW-ESE polyline vertices (east, north), m; deterministic, sited among obs_points/obs_lines
@@ -251,13 +281,14 @@ def main(argv: list[str] | None = None) -> int:
         imported[table] = import_table(settings, table, csv_rows[name], **kwargs)
         if table == "obs_lines":
             imported["seismic_lines"] = add_seismic_lines(dbpath)
+    calculated = calculate_w_levels(dbpath)
     series = split_logger(ns.src / "w_levels_logger.csv")
     add_logger_series(dbpath, series)
     imported["screen"] = add_screens(dbpath)
     add_tem_and_image(dbpath, out)
     add_dem(dbpath, out)
     write_native_files(out, series, csv_rows)
-    print(json.dumps({"aligned": counts, "imported": imported}, indent=2))
+    print(json.dumps({"aligned": counts, "imported": imported, "calculated": calculated}, indent=2))
     app.exitQgis()
     return 0
 
