@@ -15,7 +15,7 @@ import os
 import shutil
 import sqlite3
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
@@ -105,10 +105,10 @@ def add_logger_series(dbpath: Path, series: dict[str, list[writers.LoggerRow]]) 
     conn.close()
 
 
-SEISMIC_LINES = {  # obsid, anchor (east, north), max length along the profile (m)
-    "S1": ((536000.0, 6709600.0), 380.0),
-    "S2": ((536000.0, 6709350.0), 503.0),
-    "S3": ((536000.0, 6709100.0), 554.0),
+SEISMIC_LINES = {  # obsid, WNW-ESE polyline vertices (east, north), m; deterministic, sited among obs_points/obs_lines
+    "S1": [(535950.0, 6711560.0), (536150.0, 6711520.0), (536330.0, 6711540.0)],
+    "S2": [(535700.0, 6711200.0), (535900.0, 6711230.0), (536080.0, 6711190.0), (536200.0, 6711140.0)],
+    "S3": [(535500.0, 6710850.0), (535790.0, 6710880.0), (536050.0, 6710820.0)],
 }
 
 
@@ -118,15 +118,18 @@ def add_seismic_lines(dbpath: Path) -> int:
     The vendored 2016 obs_lines_4326.csv only carries the two VLF lines
     (vlf01, vlf02); seismic_data.csv references S1/S2/S3, which have no
     obs_lines row and thus no FK target, so general_import silently drops
-    every seismic_data row (0 imported). We add straight synthetic lines
-    here (not editing source CSVs) so seismic_data has a home.
+    every seismic_data row (0 imported). We add synthetic lines here (not
+    editing source CSVs) so seismic_data has a home. The vertices run
+    through the obs_points cluster (east ~535215-538180, north
+    ~6710743-6711749) rather than off-site, so section plots and overview
+    maps show them among the wells.
     """
     conn = sqlite3.connect(dbpath)
     conn.enable_load_extension(True)
     conn.load_extension("mod_spatialite")
     rows = []
-    for obsid, ((east, north), length) in SEISMIC_LINES.items():
-        wkt = f"LINESTRING({east} {north}, {east + length} {north})"
+    for obsid, vertices in SEISMIC_LINES.items():
+        wkt = "LINESTRING(" + ", ".join(f"{e} {n}" for e, n in vertices) + ")"
         rows.append((obsid, f"Seismic line {obsid}", "site A", "seismic", "Tutorial synthetic geometry", wkt))
     conn.executemany(
         f"INSERT INTO obs_lines (obsid, name, place, type, source, geometry) "
@@ -175,8 +178,17 @@ def add_dem(dbpath: Path, out: Path) -> None:
     from osgeo import gdal, osr
     import numpy as np
     conn = sqlite3.connect(dbpath)
-    (xmin, ymin, xmax, ymax) = conn.execute("SELECT MIN(east)-500, MIN(north)-500, MAX(east)+500, MAX(north)+500 FROM obs_points").fetchone()
+    conn.enable_load_extension(True)
+    conn.load_extension("mod_spatialite")
+    (px0, py0, px1, py1) = conn.execute("SELECT MIN(east), MIN(north), MAX(east), MAX(north) FROM obs_points").fetchone()
+    (lx0, ly0, lx1, ly1) = conn.execute(
+        "SELECT MIN(MbrMinX(geometry)), MIN(MbrMinY(geometry)), MAX(MbrMaxX(geometry)), MAX(MbrMaxY(geometry)) FROM obs_lines"
+    ).fetchone()
     conn.close()
+    xmin = min(px0, lx0) - 500
+    ymin = min(py0, ly0) - 500
+    xmax = max(px1, lx1) + 500
+    ymax = max(py1, ly1) + 500
     nx, ny = 200, 200
     xs = np.linspace(xmin, xmax, nx); ys = np.linspace(ymax, ymin, ny)
     grid = 40.0 + 6.0 * np.sin((xs[None, :] - xmin) / 400.0) + 4.0 * np.cos((ys[:, None] - ymin) / 300.0)
