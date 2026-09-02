@@ -152,3 +152,48 @@ caption = "Resolve duplicate timestamps dialog"
 scene = "edit_aveflow"
 pages = ["Edit-data"]
 caption = "Calculate average flow from accumulated volume"
+
+[plots_tsplot]
+scene = "plots"
+pages = ["Plots"]
+caption = "Time series plot of w_levels.level_masl for two selected wells"
+
+[plots_xyplot]
+scene = "plots"
+pages = ["Plots"]
+caption = "Scatter plot of seismic_data for three selected obs_lines"
+
+[plots_stratigraphy]
+scene = "plots"
+pages = ["Plots"]
+caption = "Stratigraphy plot for four selected piezometers"
+
+[plots_section_dialog]
+scene = "sectionplot"
+pages = ["Plots"]
+caption = "Section plot settings panel, on the dock's Settings tab"
+
+[plots_section_screens]
+scene = "sectionplot"
+pages = ["Plots"]
+caption = "Section along vlf02 with well screens drawn behind the stratigraphy bars"
+
+[plots_section_tem]
+scene = "sectionplot"
+pages = ["Plots"]
+caption = "Section along vlf02 with the TEM inversion tutorial_inversion painted"
+
+[plots_custom_dialog]
+scene = "plots"
+pages = ["Plots"]
+caption = "Custom plot generator with a water level chart"
+
+[plots_custom_fix_styles]
+scene = "plots"
+pages = ["Plots"]
+caption = "Fix style files dialog"
+
+[plots_piper]
+scene = "plots"
+pages = ["Plots"]
+caption = "Piper diagram of the selected observation points"
