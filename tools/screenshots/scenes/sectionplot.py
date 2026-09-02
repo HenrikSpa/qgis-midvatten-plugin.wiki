@@ -39,12 +39,12 @@ How this scene drives the tool:
   Both are put back afterwards; settingsdict lives in the in-memory project
   only and the database is read-only here.
 
-* The TEM figure deliberately drops the obs_points selection. The tutorial's
-  tem_data fixture (midvatten/test/synthetic_tem_data.py) places the soundings
-  at 40.6-45 m elevation while the tutorial boreholes stand at 300-314 masl,
-  so a combined plot spans 350 m of y-axis and squashes the stratigraphy bars
-  into a few pixels. Plotting the line on its own gives a legible TEM section
-  (colour scale, DOI line and colourbar). See task-14-report.md.
+* The TEM figure keeps the same line and obs_points selection as the other
+  two, so the boreholes stand on top of the resistivity section. That only
+  works because tools/tutorial_data/build.py now generates the TEM soundings
+  (and the DEM and the profile image) from site_elevation() -- the mean
+  ground level of the tutorial obs_points, 316 masl -- instead of the old
+  fixed ~40-45 m, which used to put the colour section 265 m below the bars.
 """
 from qgis.PyQt.QtCore import Qt
 
@@ -147,7 +147,12 @@ def scene(ctx):
     dock.close()
     ctx.wait(500)
 
-    ctx.layer("obs_points").removeSelection()
+    # Re-opened rather than redrawn: fill_tem() offers the inversions of the
+    # selected line feature and create_new_plot() is what applies the seeded
+    # secplot_tem_model_name.
+    # No screenshort text this time: with the TEM section stretching the y-axis
+    # to ~64 m the screen labels collide with the obsid labels, and the screens
+    # figure above already documents them.
     dock = _open_section_plot(ctx, {"secplot_tem_model_name": TEM_INVERSION})
     tab_widget = ctx.find_child(dock, "tab_widget")
     tab_widget.setCurrentIndex(_tab_index(tab_widget, "Plot"))

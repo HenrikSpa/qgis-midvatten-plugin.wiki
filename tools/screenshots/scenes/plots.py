@@ -27,6 +27,18 @@ Notes on how this scene drives the tools:
   English ones ("Cl", "Alcalinity, HCO3", ...), so without setting them the
   Piper query matches nothing and the plot comes up empty.
 
+* The Piper legend is rebuilt before the grab, to work around a plugin bug:
+  PiperPlot.add_legend() (tools/piper.py) walks *all* of ax.lines -- which by
+  then also holds the triangle edges and the dotted grid drawn by
+  add_axes_edges()/add_grid(), whose auto-assigned labels are "_child0",
+  "_child1", ... -- and hands them to ax.legend() as explicit handles. Explicit
+  handles bypass matplotlib's usual "skip labels starting with _" filtering, so
+  the shipped legend lists eleven "_childN" rows next to the four real marker
+  types. _clean_piper_legend() below re-creates the legend from the same axes
+  with the underscored handles dropped, keeping the plugin's own ncol=4,
+  fontsize and transparent frame. Remove it once add_legend() filters
+  underscored labels itself (see task-14-report.md).
+
 * Stratigraphy opens a plain non-modal QDialog titled "Identify Results"
   (500x250 by design, widened here so four boreholes are legible).
 
@@ -46,6 +58,7 @@ Everything here only reads the tutorial database.
 """
 import matplotlib.pyplot as plt
 from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtWidgets import QWidget
 
 FIGURES = [
     "plots_tsplot",
@@ -94,7 +107,7 @@ def _apply_settings(ctx, settings):
 
 
 def _figure_window(ctx, action_id, figure, width, height, select=None,
-                   layer_name="obs_points", settings=None):
+                   layer_name="obs_points", settings=None, before_grab=None):
     """Run a matplotlib-only plot action and grab its figure window."""
     if select:
         ctx.select(layer_name, _obsid_expression(select))
@@ -107,9 +120,45 @@ def _figure_window(ctx, action_id, figure, width, height, select=None,
             ctx.plugin.ms.settingsdict.update(previous)
     window.resize(width, height)
     ctx.wait(1500)  # let the canvas re-draw at the new size
+    if before_grab is not None:
+        before_grab(ctx, window)
     ctx.grab(window, figure)
     window.close()
     ctx.wait(300)
+
+
+def _figure_canvas(window):
+    """The FigureCanvas inside a matplotlib figure-manager window (the window
+    class itself carries no .canvas attribute)."""
+    for child in window.findChildren(QWidget):
+        if hasattr(child, "figure") and hasattr(child, "draw"):
+            return child
+    raise LookupError(f"no matplotlib canvas inside {window.windowTitle()!r}")
+
+
+def _clean_piper_legend(ctx, window):
+    """Drop the plugin's "_childN" legend rows (see the module docstring).
+
+    Rebuilt from get_legend_handles_labels(), which already filters labels
+    starting with "_", deduplicated per label, and given back the properties
+    add_legend() set: four columns, 10 pt text and an unfilled frame.
+    """
+    canvas = _figure_canvas(window)
+    axes = canvas.figure.axes[0]
+    handles, labels = axes.get_legend_handles_labels()
+    # One marker is drawn per sample, all carrying their obs_points.type as the
+    # label, so deduplicate on first occurrence the way add_legend() does.
+    unique = {}
+    for handle, label in zip(handles, labels):
+        unique.setdefault(label, handle)
+    legend = axes.legend(list(unique.values()), list(unique), ncol=4)
+    legend.set_draggable(True)
+    legend.get_frame().set_fill(False)
+    for text in legend.get_texts():
+        text.set_fontsize(10)
+    canvas.draw()
+    ctx.wait(500)
+    return list(unique)
 
 
 def _custom_plot_figures(ctx):
@@ -161,7 +210,8 @@ def scene(ctx):
     ctx.wait(300)
 
     _figure_window(ctx, "plot_piper", "plots_piper", 1000, 800,
-                   select=PIPER_OBSIDS, settings=PIPER_SETTINGS)
+                   select=PIPER_OBSIDS, settings=PIPER_SETTINGS,
+                   before_grab=_clean_piper_legend)
 
     # The three stand-alone figures above are done with; drop them from
     # pyplot's registry before the custom plot creates its own embedded one.

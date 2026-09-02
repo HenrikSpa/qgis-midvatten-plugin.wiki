@@ -181,11 +181,29 @@ def add_screens(dbpath: Path) -> int:
     return len(rows)
 
 
+def site_elevation(dbpath: Path) -> float:
+    """Mean ground level of the tutorial site, used as the vertical datum for
+    every synthetic dataset (DEM, TEM soundings, profile image).
+
+    The synthetic data used to be generated around 40-45 m a.s.l. while the
+    imported obs_points stand at 308-327 m, so a section plot spanned 350 m of
+    y-axis with the boreholes squashed into a few pixels. OW100 is excluded: it
+    comes from a different (2016) source at 41.7 m and is not part of this site.
+    """
+    conn = sqlite3.connect(dbpath)
+    try:
+        avg = conn.execute("SELECT avg(h_gs) FROM obs_points WHERE h_gs > 100").fetchone()[0]
+    finally:
+        conn.close()
+    return float(round(avg))
+
+
 def add_tem_and_image(dbpath: Path, out: Path) -> None:
     from midvatten.test.synthetic_tem_data import synthetic_soundings
     import matplotlib; matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    rows = synthetic_soundings("vlf02", "tutorial_inversion", n_positions=12, spacing_m=100.0, surface_masl=45.0)
+    site_z = site_elevation(dbpath)
+    rows = synthetic_soundings("vlf02", "tutorial_inversion", n_positions=12, spacing_m=100.0, surface_masl=site_z)
     conn = sqlite3.connect(dbpath)
     conn.executemany("INSERT INTO tem_data (obsid, inversion_name, length, elevation, data_fit, doi, thickness, resistivity) VALUES (?,?,?,?,?,?,?,?)",
                      [(r["obsid"], r["inversion_name"], r["length"], r["elevation"], r["data_fit"], r["doi"], r["thickness"], r["resistivity"]) for r in rows])
@@ -196,11 +214,15 @@ def add_tem_and_image(dbpath: Path, out: Path) -> None:
             fh.write(";".join(str(r[k]) for k in ("obsid", "inversion_name", "length", "elevation", "data_fit", "doi", "thickness", "resistivity")) + "\n")
     (out / "images").mkdir(exist_ok=True)
     fig, ax = plt.subplots(figsize=(8, 3))
-    ax.imshow([[((x * 7 + y * 13) % 50) for x in range(80)] for y in range(30)], cmap="viridis", aspect="auto", extent=[0, 1200, -60, 45])
+    # matplotlib extent is (left, right, bottom, top); the image covers the
+    # 108 m below the ground surface, ending 3 m above it.
+    ax.imshow([[((x * 7 + y * 13) % 50) for x in range(80)] for y in range(30)], cmap="viridis", aspect="auto",
+              extent=[0, 1200, site_z - 105, site_z + 3])
     ax.set_xlabel("m along vlf02"); ax.set_ylabel("m a.s.l."); fig.tight_layout()
     fig.savefig(out / "images/profile_vlf02.png", dpi=100); plt.close(fig)
     conn.execute("INSERT INTO profile_images (obsid, alias, path, extent_left_right_top_bottom, source) VALUES (?,?,?,?,?)",
-                 ("vlf02", "resistivity", "images/profile_vlf02.png", "[0.0, 1200.0, 45.0, -60.0]", "Tutorial synthetic image"))
+                 ("vlf02", "resistivity", "images/profile_vlf02.png",
+                  f"[0.0, 1200.0, {site_z + 3}, {site_z - 105}]", "Tutorial synthetic image"))
     conn.commit(); conn.close()
 
 
@@ -221,7 +243,7 @@ def add_dem(dbpath: Path, out: Path) -> None:
     ymax = max(py1, ly1) + 500
     nx, ny = 200, 200
     xs = np.linspace(xmin, xmax, nx); ys = np.linspace(ymax, ymin, ny)
-    grid = 40.0 + 6.0 * np.sin((xs[None, :] - xmin) / 400.0) + 4.0 * np.cos((ys[:, None] - ymin) / 300.0)
+    grid = site_elevation(dbpath) + 6.0 * np.sin((xs[None, :] - xmin) / 400.0) + 4.0 * np.cos((ys[:, None] - ymin) / 300.0)
     (out / "dem").mkdir(exist_ok=True)
     ds = gdal.GetDriverByName("GTiff").Create(str(out / "dem/dem_3006.tif"), nx, ny, 1, gdal.GDT_Float32)
     ds.SetGeoTransform((xmin, (xmax - xmin) / nx, 0, ymax, 0, -(ymax - ymin) / ny))
