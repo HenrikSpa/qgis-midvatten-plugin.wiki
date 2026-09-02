@@ -12,17 +12,17 @@ Another program — QGIS itself, DB Browser for SQLite, or another Midvatten ins
 
 The **Identify and change UTC offset** control on the DiverOffice / DiverOffice Baro import sections identifies the UTC offset recorded in the file and lets you convert it to a different one on import. HOBO files use a separate timezone converter instead, since HOBO does not embed a UTC offset the same way.
 
-### "psycopg2 is not installed"
+### I get "PostgreSQL support requires the python package psycopg2 …"
 
-Only PostgreSQL/PostGIS connections need `psycopg2`; SpatiaLite-only use does not. Install it via `qpip` or, on Windows, through the OSGeo4W installer.
+Only PostgreSQL/PostGIS connections need `psycopg2`; SpatiaLite-only use does not. Install it (for example `pip install psycopg2`) via `qpip` or, on Windows, through the OSGeo4W installer, then restart QGIS.
 
 ### The qpip dialog appears on first start
 
 Midvatten depends on `numpy`, `pandas` and `matplotlib`, which the bundled `qpip` dependency manager installs for you. Click **Install** once; qpip will not ask again once the packages are present.
 
-### Where did the "Nothing selected" popups go?
+### Why do selection warnings appear in the message bar instead of a popup?
 
-Status and "nothing selected" messages now appear in the QGIS message bar instead of a popup dialog. For full details and tracebacks, open **View ▸ Panels ▸ Log Messages ▸ Midvatten**.
+Status and no-selection outcomes — for example "Select at least one object in the layer first." — now appear in the QGIS message bar instead of a popup dialog. For full details and tracebacks, open **View ▸ Panels ▸ Log Messages ▸ Midvatten**.
 
 ### Duplicate timestamps in LoggerEditor
 
