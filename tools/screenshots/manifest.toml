@@ -197,3 +197,28 @@ caption = "Fix style files dialog"
 scene = "plots"
 pages = ["Plots"]
 caption = "Piper diagram of the selected observation points"
+
+[reports_drill_report]
+scene = "reports"
+pages = ["Reports"]
+caption = "General drill report for Pz0917"
+
+[reports_custom_drill_dialog]
+scene = "reports"
+pages = ["Reports"]
+caption = "Custom drill report settings"
+
+[reports_wqual_table]
+scene = "reports"
+pages = ["Reports"]
+caption = "Water quality table: one table per selected observation point, one column per sampling date"
+
+[reports_compact_wqual_dialog]
+scene = "reports"
+pages = ["Reports"]
+caption = "Compact water quality report settings"
+
+[reports_compact_wqual_output]
+scene = "reports"
+pages = ["Reports"]
+caption = "Compact water quality report output"

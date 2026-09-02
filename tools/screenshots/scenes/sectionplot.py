@@ -162,3 +162,4 @@ def scene(ctx):
     dock.close()
     ctx.wait(300)
     ctx.layer("obs_lines").removeSelection()
+    ctx.layer("obs_points").removeSelection()
