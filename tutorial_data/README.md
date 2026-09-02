@@ -1,6 +1,6 @@
 # Tutorial dataset
 
-Download: [midvatten_tutorial_data_1.9.0.zip](https://raw.githubusercontent.com/wiki/henrikspa/qgis-midvatten-plugin/tutorial_data/midvatten_tutorial_data_1.9.0.zip)
+Download: [midvatten_tutorial_data_2.0.0.zip](https://raw.githubusercontent.com/wiki/henrikspa/qgis-midvatten-plugin/tutorial_data/midvatten_tutorial_data_2.0.0.zip)
 
 A small fictional groundwater investigation site in Dalarna, Sweden (EPSG:3006). The same data is used for every figure in this wiki and for the [[Getting-started]] tutorial.
 

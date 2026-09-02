@@ -3,7 +3,7 @@
 
   shoot.py build                       build image midvatten-docs:4.2.2
   shoot.py exec [--gui] -- CMD...      run CMD inside the container (cwd /wiki)
-  shoot.py shoot --all | --figures a,b [--dpi 1] [--out images/1.9.0] [--db PATH]
+  shoot.py shoot --all | --figures a,b [--dpi 1] [--out images/2.0.0] [--db PATH]
   shoot.py shoot --all --per-scene     one container per scene module (default for --all;
                                         works around a QGIS crash combining certain scenes
                                         in one process -- see manifest.toml's scene column)
@@ -163,7 +163,7 @@ ZIP_MEMBERS = ["tutorial.sqlite", "midvatten_tutorial.qgz", "csv", "logger", "la
 
 def cmd_pack(ns: argparse.Namespace) -> int:
     build = WIKI / "tutorial_data/build"
-    target = WIKI / "tutorial_data/midvatten_tutorial_data_1.9.0.zip"
+    target = WIKI / "tutorial_data/midvatten_tutorial_data_2.0.0.zip"
     target.unlink(missing_ok=True)
     missing = [m for m in ZIP_MEMBERS if not (build / m).exists()]
     if missing:
@@ -193,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--per-scene", action="store_true",
                     help="one container per scene module instead of one for all requested figures "
                          "(always used for --all; also usable with --figures)")
-    p.add_argument("--dpi", type=int, default=1); p.add_argument("--out", default="images/1.9.0")
+    p.add_argument("--dpi", type=int, default=1); p.add_argument("--out", default="images/2.0.0")
     p.add_argument("--db", default=DEFAULT_DB); p.add_argument("--project", default=DEFAULT_PROJECT)
     p.set_defaults(fn=cmd_shoot)
     sub.add_parser("gen-actions").set_defaults(fn=cmd_gen_actions)

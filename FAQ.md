@@ -34,4 +34,4 @@ The screen overlay needs matching rows in the `screen` table for the obsid (with
 
 ### Links to the old numbered wiki pages don't work
 
-The wiki was reorganized for 1.9.0; the old numbered pages (for example `1.-Getting-started`) now redirect to their renamed replacements. Update your bookmarks to the new page names, or see [[Legacy-documentation]] for the archived 1.x wiki.
+The wiki was reorganized for 2.0.0; the old numbered pages (for example `1.-Getting-started`) now redirect to their renamed replacements. Update your bookmarks to the new page names, or see [[Legacy-documentation]] for the archived 1.x wiki.

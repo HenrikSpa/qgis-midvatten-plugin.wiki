@@ -1,16 +1,16 @@
-Midvatten turns QGIS into an interface for editing and viewing hydrogeological observational data — drillings, water levels, seismic data and more. Data lives in a spatially enabled SQLite database (SpatiaLite) or in a PostgreSQL database with the PostGIS extension. Midvatten 1.9.0 requires QGIS ≥ 3.40, including QGIS 4.x, and runs on both Qt5 and Qt6 builds.
+Midvatten turns QGIS into an interface for editing and viewing hydrogeological observational data — drillings, water levels, seismic data and more. Data lives in a spatially enabled SQLite database (SpatiaLite) or in a PostgreSQL database with the PostGIS extension. Midvatten 2.0.0 requires QGIS ≥ 3.40, including QGIS 4.x, and runs on both Qt5 and Qt6 builds.
 
 Installed, the plugin adds a Midvatten menu and toolbar to the QGIS main window:
 
-![QGIS with the Midvatten menu and toolbar](images/1.9.0/home_main_window.png)
+![QGIS with the Midvatten menu and toolbar](images/2.0.0/home_main_window.png)
 
 Every feature is reached from that menu, grouped into one submenu per task:
 
-![The Midvatten menu](images/1.9.0/home_midvatten_menu.png)
+![The Midvatten menu](images/2.0.0/home_midvatten_menu.png)
 
 Start with [[Installation]], then [[Getting-started]], which builds a project from scratch around the small fictional site of the [[tutorial dataset|tutorial_data/README]] shown below. The how-to pages listed further down cover each part of the menu in detail.
 
-![Tutorial site](images/1.9.0/home_tutorial_map.png)
+![Tutorial site](images/2.0.0/home_tutorial_map.png)
 
 > **First start:** Midvatten needs three Python packages (numpy, pandas, matplotlib). The qpip helper plugin installs them for you on first start — see [Python packages and the qpip helper](Installation#python-packages-and-the-qpip-helper).
 
@@ -26,7 +26,7 @@ Start with [[Installation]], then [[Getting-started]], which builds a project fr
 | [[Database-management]] | Create a new Midvatten project database · Make selected PostgreSQL database into a Midvatten project database · Vacuum the database · Backup the database · Add non-essential data tables · Load default db-layers to qgis · Fix 100-row attribute-table cap (refresh SpatiaLite layer statistics) |
 | [[Utilities]] | Load data domain tables to qgis · Load data tables to qgis · Load stratigraphy symbology to qgis · Prepare 3D-data for Qgis2threejs plugin · Calculate database table row · List of values from selected features · Add obs_points/obs_lines view |
 
-## What's new in 1.9.0
+## What's new in 2.0.0
 
 - Runs on both Qt5 and Qt6 builds of QGIS, including QGIS 4.x.
 - New `w_logger_series` table: logger series metadata (source, instrument/serial, description, comment) now lives separately from `w_levels_logger` readings.
@@ -39,7 +39,7 @@ Start with [[Installation]], then [[Getting-started]], which builds a project fr
 
 | QGIS | Plugin |
 |---|---|
-| ≥ 3.40, including 4.x (Qt5 or Qt6) | **1.9.0** (this wiki) |
+| ≥ 3.40, including 4.x (Qt5 or Qt6) | **2.0.0 (experimental)** (this wiki) |
 | ≥ 3.34 | 1.8.1 |
 | ≥ 3.22 | 1.7.0 |
 | ≥ 3.16 | 1.6.10 |

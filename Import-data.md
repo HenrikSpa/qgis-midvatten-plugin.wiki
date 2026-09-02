@@ -27,14 +27,14 @@ Every example below uses the [[tutorial dataset|tutorial_data/README]].
 1. **Midvatten ▸ Import data to database ▸ Import data using general csv format**. The **Csv import** window opens with an empty right panel and the **Import to table** combo box greyed out.
 2. Click **Load data from file** in the left panel. The **Load data from file** dialog opens.
 
-   ![Load data from file dialog](images/1.9.0/import_csv_load_file.png)
+   ![Load data from file dialog](images/2.0.0/import_csv_load_file.png)
 
    Click **Browse…** and pick the file — for example `csv/obs_points.csv` from the tutorial data. **Preview:** shows the first five lines decoded with the chosen **Encoding:**; if you see mojibake, change the encoding and watch the preview until the text is right. Leave **First row is a header** checked for a file that has a header row. Click **OK**.
 
    Instead of a file you can click **Load data from all features from active layer** or **Load data from selected features from active layer** to read the active QGIS layer. Geometries then travel along in an added `geometry` column, and the layer's own CRS is used as the source CRS of that column.
 3. Pick the destination in the **Import to table** combo box, which is now enabled. The right panel fills with one row per column of that table.
 
-   ![Csv import dialog](images/1.9.0/import_csv_dialog.png)
+   ![Csv import dialog](images/2.0.0/import_csv_dialog.png)
 4. Check the mapping. Each row is labelled `Column <name> (<type>[, not null][, primary key])`, and its **File column** combo box is pre-filled with the file column of the same name. Set the ones that did not match — the tutorial's `csv/vlf_data.csv`, for instance, has columns `real` and `imag` that you map onto `real_comp` and `imag_comp`.
 5. Click **Start import**. The button stays disabled until both a file is loaded and a destination table is chosen.
 
@@ -59,11 +59,11 @@ Every example below uses the [[tutorial dataset|tutorial_data/README]].
 
 **Logger series metadata.** When **Import to table** is `w_levels_logger`, a separated block appears at the bottom of the column list with the four editable `w_logger_series` fields — `source`, `instrument`, `description` and `comment`.
 
-![Logger series metadata block for w_levels_logger](images/1.9.0/import_csv_logger_series_block.png)
+![Logger series metadata block for w_levels_logger](images/2.0.0/import_csv_logger_series_block.png)
 
 Map them from file columns, or type a **Static value**. On import, one `w_logger_series` row is created per distinct combination of `obsid` plus those four values, and every `w_levels_logger` row gets the matching `series_id`. Existing series are never reused — each import creates new ones. `comment` exists on both tables, so its series row is deliberately left unmapped; map it only if you mean the series comment rather than the reading comment. A `series_id` column present in the CSV is dropped with the log warning *"Ignoring 'series_id' column from CSV on import to w_levels_logger: cross-database ids do not translate. Use the logger series metadata fields to group rows into new series instead."*
 
-> **Changed in 1.9.0:** the dialog now reveals itself step by step — the table selector moved into the left panel and **Start import** stays disabled until a file is loaded and a destination table is chosen — and the logger series metadata block replaces the `w_levels_logger.source` column that no longer exists.
+> **Changed in 2.0.0:** the dialog now reveals itself step by step — the table selector moved into the left panel and **Start import** stays disabled until a file is loaded and a destination table is chosen — and the logger series metadata block replaces the `w_levels_logger.source` column that no longer exists.
 
 #### Columns per destination table
 
@@ -95,7 +95,7 @@ Required columns must be mapped (or given a static value, or exempted with **Ign
 - Without a file loaded, **Start import** raises *"Error, must select a file first!"*; without a table, *"Error, must select a destination table first!"*. Mapping a file column that is not in the file header raises *"Import error, the chosen file column for the column %s did not exist in the file header."*
 - **Obsid from qgis selection** needs exactly one selected feature; with any other number the import stops with *"Import error, must select 1 obsid"*.
 
-> **Changed in 1.9.0:** the importer validates the declared column types of the CSV before writing, so a malformed or hostile file can no longer inject code.
+> **Changed in 2.0.0:** the importer validates the declared column types of the CSV before writing, so a malformed or hostile file can no longer inject code.
 
 **Data written.** Whichever table you chose in **Import to table**, plus `w_logger_series` when the destination is `w_levels_logger` (see [[Database-tables]]).
 
@@ -110,10 +110,10 @@ Required columns must be mapped (or given a static value, or exempted with **Ign
 
 1. **Midvatten ▸ Import data to database ▸ Import logger data (DiverOffice / Levelogger / Hobo)**.
 
-   ![Logger import dialog](images/1.9.0/import_logger_dialog.png)
+   ![Logger import dialog](images/2.0.0/import_logger_dialog.png)
 2. Choose the **Logger format:** at the top of the left panel. The right panel describes the chosen format and its destination table, the window title becomes *Logger import — DiverOffice* (or the format you picked), and the format-specific controls appear.
 
-   ![Logger format dropdown](images/1.9.0/import_logger_format_dropdown.png)
+   ![Logger format dropdown](images/2.0.0/import_logger_format_dropdown.png)
 
    | Format | File types | Reads | Writes to |
    |---|---|---|---|
@@ -127,7 +127,7 @@ Required columns must be mapped (or given a static value, or exempted with **Ign
 4. Click **Select files** in the left panel and pick one or more files; the label under the button changes from **No files selected** to *"%d file(s) selected"* and **Start import** and **Export csv** become enabled. Changing the format afterwards clears the selection if the files do not match the new format's extensions.
 5. Click **Start import**. A progress dialog reports each stage and stays cancellable throughout.
 
-   ![Logger import progress dialog](images/1.9.0/import_logger_progress.png)
+   ![Logger import progress dialog](images/2.0.0/import_logger_progress.png)
 6. Confirm the obsid for each file when asked, then read the result in the QGIS message bar: *"Logger import complete: %s imported, %s skipped or failed."* The per-file detail — imported, no new rows, skipped, parse failure, database failure — is in the **Log Messages Panel**.
 
 **Options**
@@ -156,7 +156,7 @@ Required columns must be mapped (or given a static value, or exempted with **Ign
 - **Nothing imported.** If no file survives parsing you get *"Import Failure: No files imported"*; if every file was skipped at obsid resolution, *"Warning. All files were skipped, nothing imported!"*; if the files contained only readings already in the database, *"No new data existed in the files. Nothing imported."*
 - Adjust the imported series afterwards with **Edit water level logger data** — see [[Edit-data]].
 
-> **Changed in 1.9.0:** DiverOffice, Levelogger and HOBO were three separate dialogs before; they are now this one, with the format dropdown describing each format and its destination table. Parsing and database writes run off the GUI thread, so QGIS stays responsive and the progress dialog's **Cancel** works; the duplicate check is index-friendly, which removes the severe freezes on large tables; a locked database gives the Retry/Cancel dialog instead of a traceback; and serial numbers are stored in `w_logger_series` instead of being lost.
+> **Changed in 2.0.0:** DiverOffice, Levelogger and HOBO were three separate dialogs before; they are now this one, with the format dropdown describing each format and its destination table. Parsing and database writes run off the GUI thread, so QGIS stays responsive and the progress dialog's **Cancel** works; the duplicate check is index-friendly, which removes the severe freezes on large tables; a locked database gives the Retry/Cancel dialog instead of a traceback; and serial numbers are stored in `w_logger_series` instead of being lost.
 
 **Data written.** `w_levels_logger.obsid`, `.date_time`, `.head_cm`, `.temp_degc`, `.cond_mscm`, `.series_id`, `.created_at` and `w_logger_series.obsid`, `.source`, `.instrument`, `.description` — except for `DiverOffice Baro`, which writes `meteo.obsid`, `.instrumentid`, `.parameter`, `.date_time`, `.reading_num`, `.unit` and seeds `zz_meteoparam` (see [[Database-tables]]).
 
@@ -171,13 +171,13 @@ Required columns must be mapped (or given a static value, or exempted with **Ign
 
 1. **Midvatten ▸ Import data to database ▸ Import w quality from lab data using interlab4 format**. The window is titled **Import interlab4 data**.
 
-   ![Interlab4 import dialog](images/1.9.0/import_interlab4_dialog.png)
+   ![Interlab4 import dialog](images/2.0.0/import_interlab4_dialog.png)
 2. Choose the **Destination table**: `w_qual_lab` for water sample analyses or `s_qual_lab` for soil sample analyses.
 3. Click **Select files…** and pick one or more `.lab` files — `lab/interlab4_tutorial.lab` in the tutorial data. The metadata table on the right fills with one row per lablittera, all rows selected, and the label above it counts them: *"Select lablitteras to import (%s rows selected)"*.
 4. Narrow the selection if you want. Select rows directly, click a column header to sort, or use **Filter by list…**: choose a **Column header**, paste one value per line, and click **Apply** to select every matching row. **Show only selected rows** hides the rest. Hover a column header to see which database column that metadata field ends up in — `lablittera` → `report`, `projekt` → `project`, `provtagare` → `staff`, `provtagningsdatum` and `provtagningstid` → `date_time`, everything else → `comment`.
 5. Click **Start import**. When any report's sampling site cannot be resolved to an obsid, the **Assign obsids** dialog opens.
 
-   ![Assign obsids dialog](images/1.9.0/import_interlab4_assign_obsids.png)
+   ![Assign obsids dialog](images/2.0.0/import_interlab4_assign_obsids.png)
 
    Rows are grouped by sampling site (*specifik provplats* + *provplatsnamn* + *provtagningsorsak*), with `#lablitteras` showing how many reports each group covers. Type an obsid in the `obsid` column, or select rows and use **Fill with:** + **Fill selection**. Rows already matched from the assignment table are greyed out and hidden until you tick **Show matched rows**. **Search:** filters every column and the counter next to it shows how many rows are visible.
 6. Finish with **Apply && import** to import the assigned reports. Rows you marked with **Skip selection** are left out; **Unskip selection** takes that back.
@@ -221,7 +221,7 @@ Controls of the **Assign obsids** dialog:
 - If every report ends up without an obsid, the import stops with *"Error, no observations remain. No import done."*
 - Parameter and unit strings are cleaned mechanically on the way into `w_qual_lab`, exactly as for the general CSV import, and the changed values are listed in the log.
 
-> **Changed in 1.9.0:** the destination table toggle and the bulk **Assign obsids** dialog are new. Obsid assignment used to be one blocking question per report; it now keeps an in-session draft and leaves the QGIS main window usable, so missing observation points can be created and reloaded while you assign. Parsing problems are collected into one summary, and UTF-16 files no longer trigger a charset question.
+> **Changed in 2.0.0:** the destination table toggle and the bulk **Assign obsids** dialog are new. Obsid assignment used to be one blocking question per report; it now keeps an in-session draft and leaves the QGIS main window usable, so missing observation points can be created and reloaded while you assign. Parsing problems are collected into one summary, and UTF-16 files no longer trigger a charset question.
 
 **Data written.** `w_qual_lab` or `s_qual_lab` — `obsid`, `depth`, `report`, `project`, `staff`, `date_time`, `anameth`, `parameter`, `reading_num`, `reading_txt`, `unit`, `comment` — plus `zz_interlab4_obsid_assignment` when **Assign obsid using table** is on (see [[Database-tables]]).
 
@@ -236,7 +236,7 @@ Controls of the **Assign obsids** dialog:
 
 1. **Midvatten ▸ Import data to database ▸ Import data using FieldLogger format**. The file picker opens first — choose one or more `.csv` files, for example `fieldlogger/fieldlogger_tutorial.csv`. Cancelling here closes the window again.
 
-   ![Fieldlogger import dialog](images/1.9.0/import_fieldlogger_dialog.png)
+   ![Fieldlogger import dialog](images/2.0.0/import_fieldlogger_dialog.png)
 2. Pick **Staff who did the measurement** from the combo box; the import refuses to run without it (*"Import error, staff not given"*).
 3. Adjust **Shift dates, supported format ex. "-1 hours":** if the app's clock was off, for example to correct for daylight saving. The value is a number and a step length — `microseconds`, `milliseconds`, `seconds`, `minutes`, `hours`, `days` or `weeks`.
 4. Set **Import data from:** … **to:** and click **Filter dates** to restrict the period and refresh the rest of the dialog with what is left.
@@ -281,6 +281,6 @@ Controls of the **Assign obsids** dialog:
 - `w_flow` needs both a flowtype and a unit — otherwise *"Import error, flowtype not given"* or *"Import error, unit not given"*.
 - The matching export direction is **Export to FieldLogger or FieldForm format**, see [[Export-data]].
 
-> **Changed in 1.9.0:** FieldForm files are supported alongside FieldLogger, cancelling the file dialog no longer leaves an empty import window behind, and the "wrapped C/C++ object … has been deleted" errors are gone.
+> **Changed in 2.0.0:** FieldForm files are supported alongside FieldLogger, cancelling the file dialog no longer leaves an empty import window behind, and the "wrapped C/C++ object … has been deleted" errors are gone.
 
 **Data written.** Depending on the import methods chosen: `w_levels.obsid`, `.date_time`, `.meas`, `.h_toc`, `.level_masl`, `.comment`; `w_flow.obsid`, `.instrumentid`, `.flowtype`, `.date_time`, `.reading`, `.unit`, `.comment`; `w_qual_field.obsid`, `.staff`, `.date_time`, `.instrument`, `.parameter`, `.reading_num`, `.reading_txt`, `.unit`, `.depth`, `.comment`; `comments.obsid`, `.date_time`, `.comment`, `.staff` (see [[Database-tables]]).

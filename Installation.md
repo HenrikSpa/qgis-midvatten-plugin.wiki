@@ -72,4 +72,4 @@ Run `definitions/upgrade_postgresql_ai_test.sql` from the plugin folder once, as
 
 ## Qt6 / QGIS 4 notes
 
-Midvatten 1.9.0 supports both Qt5 and Qt6 builds of QGIS, including QGIS 4.x. If you hit a Qt6-specific problem, report it on the [issue tracker](https://github.com/henrikspa/qgis-midvatten-plugin/issues?state=open).
+Midvatten 2.0.0 supports both Qt5 and Qt6 builds of QGIS, including QGIS 4.x. If you hit a Qt6-specific problem, report it on the [issue tracker](https://github.com/henrikspa/qgis-midvatten-plugin/issues?state=open).

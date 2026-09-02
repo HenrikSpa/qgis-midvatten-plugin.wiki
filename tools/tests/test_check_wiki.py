@@ -25,9 +25,9 @@ def test_find_pages_skips_hidden_dirs(tmp_path):
 
 def test_links_reports_missing_page_and_image(tmp_path):
     root = make_wiki(tmp_path, {
-        "Home.md": "See [[Import-data]] and [[Nope]] ![x](images/1.9.0/a.png) ![y](images/1.9.0/missing.png)",
+        "Home.md": "See [[Import-data]] and [[Nope]] ![x](images/2.0.0/a.png) ![y](images/2.0.0/missing.png)",
         "Import-data.md": "ok",
-        "images/1.9.0/a.png": "",
+        "images/2.0.0/a.png": "",
     })
     problems = cw.check_links(root, cw.find_pages(root))
     assert any("Nope" in p for p in problems)
@@ -45,9 +45,9 @@ def test_links_accepts_pipe_and_anchor_forms(tmp_path):
 
 def test_tokens_flags_forbidden_strings_outside_legacy(tmp_path):
     root = make_wiki(tmp_path, {
-        "Home.md": "Midvatten v2.0 is here\n> **Figure needed**",
-        "Legacy-documentation.md": "v2.0 mention allowed",
-        "Release-notes.md": "old v2.0 mention allowed",
+        "Home.md": "Midvatten 1.9.0 is here\n> **Figure needed**",
+        "Legacy-documentation.md": "1.9.0 mention allowed",
+        "Release-notes.md": "old 1.9.0 mention allowed",
     })
     problems = cw.check_tokens(cw.find_pages(root))
     assert len([p for p in problems if "Home.md" in p]) == 2
@@ -56,7 +56,7 @@ def test_tokens_flags_forbidden_strings_outside_legacy(tmp_path):
 
 def test_figures_manifest_roundtrip(tmp_path):
     root = make_wiki(tmp_path, {
-        "Plots.md": "![Time series plot](images/1.9.0/plots_tsplot.png)",
+        "Plots.md": "![Time series plot](images/2.0.0/plots_tsplot.png)",
         "tools/screenshots/manifest.toml": '''
             [plots_tsplot]
             scene = "plots"
@@ -67,7 +67,7 @@ def test_figures_manifest_roundtrip(tmp_path):
             pages = ["Plots"]
             caption = "never referenced"
         ''',
-        "images/1.9.0/plots_tsplot.png": "",
+        "images/2.0.0/plots_tsplot.png": "",
     })
     problems = cw.check_figures(root, cw.find_pages(root), root / "tools/screenshots/manifest.toml")
     assert any("plots_unused" in p and "not referenced" in p for p in problems)
@@ -113,7 +113,7 @@ def test_anchors_flags_fragment_with_no_matching_heading(tmp_path):
 
 def test_figures_enforces_every_page_in_the_manifest_pages_list(tmp_path):
     root = make_wiki(tmp_path, {
-        "Plots.md": "![Time series plot](images/1.9.0/plots_tsplot.png)",
+        "Plots.md": "![Time series plot](images/2.0.0/plots_tsplot.png)",
         "Home.md": "no figures here",
         "tools/screenshots/manifest.toml": '''
             [plots_tsplot]
@@ -121,7 +121,7 @@ def test_figures_enforces_every_page_in_the_manifest_pages_list(tmp_path):
             pages = ["Plots", "Home"]
             caption = "Time series plot"
         ''',
-        "images/1.9.0/plots_tsplot.png": "",
+        "images/2.0.0/plots_tsplot.png": "",
     })
     problems = cw.check_figures(root, cw.find_pages(root), root / "tools/screenshots/manifest.toml")
     assert problems == [
@@ -130,14 +130,14 @@ def test_figures_enforces_every_page_in_the_manifest_pages_list(tmp_path):
 
 def test_figures_requires_alt_text_to_equal_the_manifest_caption(tmp_path):
     root = make_wiki(tmp_path, {
-        "Plots.md": "![Wrong words](images/1.9.0/plots_tsplot.png)",
+        "Plots.md": "![Wrong words](images/2.0.0/plots_tsplot.png)",
         "tools/screenshots/manifest.toml": '''
             [plots_tsplot]
             scene = "plots"
             pages = ["Plots"]
             caption = "Time series plot"
         ''',
-        "images/1.9.0/plots_tsplot.png": "",
+        "images/2.0.0/plots_tsplot.png": "",
     })
     problems = cw.check_figures(root, cw.find_pages(root), root / "tools/screenshots/manifest.toml")
     assert problems == [

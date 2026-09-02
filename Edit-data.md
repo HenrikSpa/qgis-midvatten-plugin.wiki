@@ -23,7 +23,7 @@ The `h_toc` value is copied into each row on purpose: if the casing is later cut
 2. Select the observation points you want, for example `OW100`. (Skip this if you are going to press **All**.)
 3. **Midvatten ▸ Edit data in database ▸ Calculate w level from manual measurements**, or the toolbar button. The **Calculate levels** window opens.
 
-   ![Calculate water levels from manual measurements](images/1.9.0/edit_calc_w_level_dialog.png)
+   ![Calculate water levels from manual measurements](images/2.0.0/edit_calc_w_level_dialog.png)
 4. Set **From:** and **To:**. They start at `2099-01-01 00:00:00` and `2099-12-31 23:59:59`, so nothing is in range until you move **From:** back past your earliest reading — the calendar popup on each field makes that quick.
 5. Decide whether to tick **Overwrite previous calculations** and **Stop if h_toc is null**.
 6. Click **Selected** to calculate for the selected observation points, or **All** for every obsid that appears in `w_levels`.
@@ -61,7 +61,7 @@ The window is titled **Edit water level logger (w_levels_logger) data**, with a 
 
 #### The window
 
-![The logger editor with the OW100 logger series loaded](images/1.9.0/edit_loggereditor_overview.png)
+![The logger editor with the OW100 logger series loaded](images/2.0.0/edit_loggereditor_overview.png)
 
 The layout is one row of controls at the top, a left panel and the plot:
 
@@ -88,7 +88,7 @@ Every edit applies to the readings inside **From**–**To**, narrowed further to
 
 #### Adjust level
 
-![Adjust level tab](images/1.9.0/edit_loggereditor_adjust_level.png)
+![Adjust level tab](images/2.0.0/edit_loggereditor_adjust_level.png)
 
 Two ways to get to a water level, plus three ways to correct one. The tab's own info line says it: the water level is calculated from the logger water head (`head_cm`) and the logger elevation, or adjusted by adding an offset.
 
@@ -120,7 +120,7 @@ The tab explains: *"In this tab you may remove erroneous data from the database 
 
 Only shown when the database has the `w_logger_series` table. A series is one logger deployment or one import batch; its metadata — `source`, `instrument` (the serial number), `description`, `comment` — lives on the series row instead of being repeated on every reading. The logger importers create one series per file; this tab is where you split, merge and relabel them afterwards.
 
-![Series tab, with the whole OW100 series selected](images/1.9.0/edit_loggereditor_series_tab.png)
+![Series tab, with the whole OW100 series selected](images/2.0.0/edit_loggereditor_series_tab.png)
 
 The label at the top of the tab describes the current selection, for example *"Selected %d points: %s"* with a count per series and *"unassigned"* for readings with no series, or *"No points selected"*.
 
@@ -152,13 +152,13 @@ Closing the window with unsaved changes asks *"You have unsaved changes. Save be
 
 Two rows for the same obsid that resolve to the same instant — usually the same period imported twice, with the timestamps written at different precision — cannot be told apart by an update, so the editor handles them separately.
 
-![Duplicate timestamp warning banner and the red duplicate markers in the plot](images/1.9.0/edit_loggereditor_duplicates.png)
+![Duplicate timestamp warning banner and the red duplicate markers in the plot](images/2.0.0/edit_loggereditor_duplicates.png)
 
 When the loaded obsid has any, a banner appears above the tabs reading *"⚠ %s duplicate timestamp(s) for this obsid."* with a **Resolve duplicates…** button, and red bars along the bottom of the plot show which periods are affected. They shrink as you resolve them. Saving with duplicates still present writes everything else and warns *"%s duplicate timestamp(s) were skipped while saving. Resolve duplicates to save edits at those times."*
 
 **Resolve duplicates…** opens the **Resolve duplicate timestamps** dialog. It is non-modal — the main window stays usable, and the dialog follows your **From**/**To** as you change them, so you resolve one period at a time.
 
-![Resolve duplicate timestamps dialog](images/1.9.0/edit_loggereditor_resolve_duplicates.png)
+![Resolve duplicate timestamps dialog](images/2.0.0/edit_loggereditor_resolve_duplicates.png)
 
 The header reads *"Resolving within %s – %s — %s of %s duplicate instants in range"*, and the duplicates in range are sorted into three groups:
 
@@ -174,7 +174,7 @@ The header reads *"Resolving within %s – %s — %s of %s duplicate instants in
 
 The dock on the right, toggled from the plot toolbar, holds two things: reference series to plot beneath the logger data, and the plot options.
 
-![Reference series dock with manual measurements plotted below the logger data](images/1.9.0/edit_loggereditor_reference_series.png)
+![Reference series dock with manual measurements plotted below the logger data](images/2.0.0/edit_loggereditor_reference_series.png)
 
 A reference series is any table in the database drawn in a subplot under the main plot, sharing its x-axis — rainfall from `meteo`, a neighbouring well's `w_levels`, pumped volumes from `w_flow`. Use **+ Add**, **Edit** (or double-click a row) and **Remove** to manage them; the list shows each as `table · column · filters · style`. They are stored with the QGIS project, so they come back next time.
 
@@ -204,7 +204,7 @@ The **Plot options** below the list change how the logger data itself is drawn. 
 | **Separate by datetime precision** | One line per length of the stored `date_time` string. This is what makes two rows at the same instant visible as two lines, which is how duplicate conflicts are compared | unchecked |
 | **Update plot** | Redraw with the current options | — |
 
-> **Changed in 1.9.0:** the duplicate-timestamp workflow is new — the banner, the red period markers and the non-modal **Resolve duplicate timestamps** dialog — and a duplicate timestamp no longer makes **Save** fail. The **Series** tab is new, and series changes take part in undo/redo and are saved atomically with level adjustments. Undo/redo and the **History** tab, the reference series dock with its filters and plot options, the multicursor crosshair and the clearer adjust-trend markers are also new, and loading and saving are much faster on large and PostgreSQL datasets. The window now starts clean: no obsid is loaded until you choose one.
+> **Changed in 2.0.0:** the duplicate-timestamp workflow is new — the banner, the red period markers and the non-modal **Resolve duplicate timestamps** dialog — and a duplicate timestamp no longer makes **Save** fail. The **Series** tab is new, and series changes take part in undo/redo and are saved atomically with level adjustments. Undo/redo and the **History** tab, the reference series dock with its filters and plot options, the multicursor crosshair and the clearer adjust-trend markers are also new, and loading and saving are much faster on large and PostgreSQL datasets. The window now starts clean: no obsid is loaded until you choose one.
 
 **Data written.** `w_levels_logger.level_masl` and `.series_id`, deleted `w_levels_logger` rows, and `w_logger_series.obsid`, `.source`, `.instrument`, `.description`, `.comment` — inserted, updated, and deleted when a series is left with no readings (see [[Database-tables]]). `w_levels` is only read, for the manual measurements drawn in the plot.
 
@@ -220,7 +220,7 @@ The **Plot options** below the list change how the logger data itself is drawn. 
 1. Select the observation points you want in the active layer — for example `PW1001`, which has `Accvol` readings from instrument `Flm1` in the tutorial data. Without a selection the tool refuses to open: *"Error, you have to select some features!"*
 2. **Midvatten ▸ Edit data in database ▸ Calculate Aveflow from Accvol**. The **Calculate average flow** window opens.
 
-   ![Calculate average flow from accumulated volume](images/1.9.0/edit_calc_aveflow_dialog.png)
+   ![Calculate average flow from accumulated volume](images/2.0.0/edit_calc_aveflow_dialog.png)
 3. Set **From:** and **To:** to span the `Accvol` readings you want to use. As in the level calculation, they start in 2099, so move **From:** back first.
 4. Click **Selected** for the selected observation points, or **All** for every obsid that has `Accvol` readings.
 5. The new rows are inserted and the window closes.

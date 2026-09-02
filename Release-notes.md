@@ -1,6 +1,8 @@
 # Release notes
 
-## Version 1.9.0
+## Version 2.0.0 (experimental)
+
+Developed and tested as the 1.9.0 beta series (see `CHANGELOG_HISTORY` in the repository); published as 2.0.0 and marked experimental because the frontend, backend and database schema changed enough to break third-party code built on 1.x. Version 2.1 is planned to drop the experimental flag.
 
 - Qt6: The plugin now runs on both Qt5 and Qt6 builds of QGIS.
 - Database: Added w_logger_series table; logger series metadata (source, instrument/serial, description, comment) moved there from w_levels_logger, with rows linked via series_id. Export to SpatiaLite migrates the old source column.

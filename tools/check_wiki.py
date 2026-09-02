@@ -16,11 +16,11 @@ from pathlib import Path
 HOWTO_PAGES = {"Import-data", "Export-data", "Edit-data", "Plots", "Reports",
                "Database-management", "Utilities"}
 EXEMPT_PREFIXES = ("Legacy", "Release-notes", "Tutorial", "8b.", "2b.", "database-historical")
-FORBIDDEN = [r"\bv2\.0\b", r"Version 2\.0", r"Figure needed", r"jkall/qgis-midvatten-plugin/wiki",
+FORBIDDEN = [r"\b1\.9\.0\b", r"Figure needed", r"jkall/qgis-midvatten-plugin/wiki",
              r"\bF7\b", r"\bF8\b", r"\bF9\b", r"\bF1[012]\b", r"Upgrade database", r"Calculate statistics"]
 WIKILINK = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
 MDLINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
-FIGURE = re.compile(r"!\[([^\]]*)\]\(images/1\.9\.0/([^)]+)\.png\)")
+FIGURE = re.compile(r"!\[([^\]]*)\]\(images/2\.0\.0/([^)]+)\.png\)")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*$")
 FENCE = re.compile(r"^\s*(```|~~~)")
 
@@ -152,8 +152,8 @@ def check_figures(root: Path, pages: list[Path], manifest_path: Path) -> list[st
         if name not in referenced:
             problems.append(f"manifest figure '{name}' is not referenced by any page")
             continue
-        if not (root / "images/1.9.0" / f"{name}.png").exists():
-            problems.append(f"manifest figure '{name}' has no PNG under images/1.9.0/")
+        if not (root / "images/2.0.0" / f"{name}.png").exists():
+            problems.append(f"manifest figure '{name}' has no PNG under images/2.0.0/")
         for expected_page in entry.get("pages", []):
             if expected_page not in referenced[name]:
                 problems.append(

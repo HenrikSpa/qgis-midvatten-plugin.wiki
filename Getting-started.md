@@ -1,6 +1,6 @@
 This tutorial builds a small Midvatten project from scratch using the [[tutorial dataset|tutorial_data/README]] — download the zip linked there and unpack it somewhere convenient before starting. Each part below ends with what you should see; if something looks different, back up and re-check the previous step.
 
-![The Midvatten menu](images/1.9.0/home_midvatten_menu.png)
+![The Midvatten menu](images/2.0.0/home_midvatten_menu.png)
 
 ## 1. Install and open the Settings dock
 
@@ -14,7 +14,7 @@ Open the Midvatten Settings dock with **F6**, or **Midvatten ▸ Midvatten Setti
 
 **Midvatten ▸ Database management ▸ Create a new Midvatten project database**
 
-![Create a new Midvatten project database](images/1.9.0/getting_started_new_db_dialog.png)
+![Create a new Midvatten project database](images/2.0.0/getting_started_new_db_dialog.png)
 
 The dialog opens with the locale matching your system (`sv_SE` or `en_US`), which pre-fills the EPSG code and the timezones. For this tutorial set **Locale:** to `en_US`, **EPSG code:** to `3006`, and clear both timezone fields.
 
@@ -30,7 +30,7 @@ The dialog opens with the locale matching your system (`sv_SE` or `en_US`), whic
 
 **Midvatten ▸ Database management ▸ Load default db-layers to qgis**
 
-![Layers panel after Load default db-layers](images/1.9.0/getting_started_layers_panel.png)
+![Layers panel after Load default db-layers](images/2.0.0/getting_started_layers_panel.png)
 
 This adds a `Midvatten_OBS_DB` group to the Layers panel with the plugin's default layers and edit forms: `obs_points`, `obs_lines`, `screen`, `stratigraphy`, `w_levels`, `w_flow`, `w_qual_lab`, `w_qual_field`, `comments`, and the read-only spatial views `obs_p_w_qual_field`, `obs_p_w_qual_lab`, `obs_p_w_lvl`, `obs_p_w_lvl_logger`, `obs_p_w_strat`, `w_lvls_last_geom`. Since the database is empty so far, none of them have features yet.
 
@@ -57,11 +57,11 @@ Import `csv/screen.csv` into the `screen` table, the same way as part 4: **Midva
 
 Open the attribute form for `PW1001` (a drilled piezometer — click it on the map, or open the `obs_points` attribute table and open the form for that row).
 
-![obs_points attribute form](images/1.9.0/getting_started_obs_points_form.png)
+![obs_points attribute form](images/2.0.0/getting_started_obs_points_form.png)
 
 Switch to the **Screens** relation tab.
 
-![Screens tab in the obs_points form](images/1.9.0/getting_started_obs_points_form_screens.png)
+![Screens tab in the obs_points form](images/2.0.0/getting_started_obs_points_form_screens.png)
 
 The Screens tab lists the well-screen intervals recorded for this piezometer, from the `screen` table (see [[Database-tables]]) — now populated by the CSV you just imported. `OW100`, a dug well, has no screen rows — only piezometers such as `PW1001` do.
 

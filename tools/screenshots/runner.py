@@ -157,7 +157,7 @@ def parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default="")
     ap.add_argument("--project", default="")
-    ap.add_argument("--out", default="/wiki/images/1.9.0")
+    ap.add_argument("--out", default="/wiki/images/2.0.0")
     ap.add_argument("--figures", default="")
     ap.add_argument("--gen-actions", default="")
     argv = [a for a in sys.argv[1:] if a != "--"]

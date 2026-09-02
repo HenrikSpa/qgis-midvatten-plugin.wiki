@@ -29,7 +29,7 @@ This release creates and expects schema version **1.11.1**. The version is defin
 
 | Schema version | Change |
 |---|---|
-| 1.9.0 | `tem_data` added. `w_qual_logger`, `s_qual_lab` and `spatial_history` became regular tables in every new database instead of optional extras. |
+| 2.0.0 | `tem_data` added. `w_qual_logger`, `s_qual_lab` and `spatial_history` became regular tables in every new database instead of optional extras. |
 | 1.10.0 | `w_logger_series` added; `w_levels_logger` gained `series_id` and `created_at` and lost `source`, which moved to the series row. `s_qual_lab` promoted to a standard schema table. |
 | 1.11.0 | Expression-based unique indexes on the tables keyed by `date_time`, so uniqueness is decided by the parsed instant rather than the raw string. |
 | 1.11.1 | `midv_to_instant()` created on PostgreSQL before the index block, and the unique indexes normalised to use it. This is the version this release creates. |

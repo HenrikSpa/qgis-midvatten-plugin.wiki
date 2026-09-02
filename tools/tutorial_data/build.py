@@ -3,7 +3,7 @@
 
   python3 tools/tutorial_data/build.py --src tutorial_data/source --out tutorial_data/build
 
-Creates tutorial.sqlite with plugin 1.9.0's own NewDb, imports the aligned
+Creates tutorial.sqlite with plugin 2.0.0's own NewDb, imports the aligned
 CSVs through MidvDataImporter, calculates w_levels.h_toc/level_masl the way
 the plugin's Calculate w level tool does, adds logger series, screens, TEM, a
 profile image and a DEM, and writes the native import files with writers.py.

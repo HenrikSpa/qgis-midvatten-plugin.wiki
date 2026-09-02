@@ -3,7 +3,7 @@ The Settings dock is where you pick the database Midvatten works against, and wh
 - **F6** (the only Midvatten keyboard shortcut), or
 - **Midvatten ▸ Midvatten Settings**
 
-![Settings dock, DB tab](images/1.9.0/settings_dock_db.png)
+![Settings dock, DB tab](images/2.0.0/settings_dock_db.png)
 
 Settings are stored as entries in the QGIS project file, not in a separate config file. This means each `.qgz`/`.qgs` project remembers its own database path, table/column choices and plot options; opening a different project (or a blank one) starts from empty settings until you pick a database again.
 
@@ -20,7 +20,7 @@ Once a valid database is selected, the table/column combo boxes on the other tab
 
 Defaults for **Time series plot** (see [[Plots]]).
 
-![Settings dock, TSplot tab](images/1.9.0/settings_dock_tsplot.png)
+![Settings dock, TSplot tab](images/2.0.0/settings_dock_tsplot.png)
 
 | Control | Meaning |
 |---|---|
@@ -59,7 +59,7 @@ Defaults for the water quality table report, in the Reports submenu.
 
 Defaults for **Piper diagram** (see [[Plots]]). Assumes water quality data lives in a table such as `w_qual_lab`, with parameter values given in mg/l.
 
-![Settings dock, Piper tab](images/1.9.0/settings_dock_piper.png)
+![Settings dock, Piper tab](images/2.0.0/settings_dock_piper.png)
 
 | Control | Meaning |
 |---|---|

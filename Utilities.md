@@ -26,7 +26,7 @@ Every example below uses the [[tutorial dataset|tutorial_data/README]]; the tabl
 1. **Midvatten ▸ Utilities ▸ Load data domain tables to qgis**.
 2. The **Midvatten_data_domains** group appears, listing tables such as `zz_strat`, `zz_capacity`, `zz_capacity_plots`, `zz_screen_plots`, `zz_stratigraphy_plots`, `zz_meteoparam`, `zz_flowtype` and `zz_staff`.
 
-   ![Layers panel after loading data domain tables](images/1.9.0/utils_data_domain_layers.png)
+   ![Layers panel after loading data domain tables](images/2.0.0/utils_data_domain_layers.png)
 
 Use this to inspect or edit the domain values directly in QGIS attribute tables. See [[Data-domains]] for what each table means.
 
@@ -50,9 +50,9 @@ None — this action takes no dialog.
 1. **Midvatten ▸ Utilities ▸ Load data tables to qgis**.
 2. The **Midvatten_data_tables** group appears with the nine tables above (whichever exist in the current database).
 
-   ![Layers panel after loading data tables](images/1.9.0/utils_data_tables_layers.png)
+   ![Layers panel after loading data tables](images/2.0.0/utils_data_tables_layers.png)
 
-`w_qual_logger`, `spatial_history` and `tem_data` only appear if the database has them — see [Add non-essential data tables](Database-management#add-non-essential-data-tables) for databases created before 1.9.0.
+`w_qual_logger`, `spatial_history` and `tem_data` only appear if the database has them — see [Add non-essential data tables](Database-management#add-non-essential-data-tables) for databases created before 2.0.0.
 
 **Options**
 
@@ -73,7 +73,7 @@ None — this action takes no dialog.
 
 1. **Midvatten ▸ Utilities ▸ Load stratigraphy symbology to qgis**. The **Stratigraphy symbology** dialog opens.
 
-   ![Stratigraphy symbology dialog](images/1.9.0/utils_strat_symbology_dialog.png)
+   ![Stratigraphy symbology dialog](images/2.0.0/utils_strat_symbology_dialog.png)
 
 2. Check **Rings**, **Bars** and/or **Static bars** for the styles you want; each is its own checkable group, so you can produce any combination.
 3. For **Bars** and **Static bars**, set **Width factor** and **Height factor** to scale the drawn bar relative to its default size.
@@ -151,7 +151,7 @@ None — this action takes no dialog.
 1. Select the features you want in the map, with the target layer active.
 2. **Midvatten ▸ Utilities ▸ List of values from selected features**. The **Values from selected features** dialog opens, its **Select column** combo already filled from the active layer's fields (defaulting to `obsid` if present).
 
-   ![List of values from selected features dialog](images/1.9.0/utils_list_of_values.png)
+   ![List of values from selected features dialog](images/2.0.0/utils_list_of_values.png)
 3. Pick the column in the combo, or click **Reload columns** if you changed the active layer after opening the dialog.
 4. Check **Sorted unique list** to deduplicate and sort the values instead of listing them in feature order.
 5. Check **Apply filter on selected layer** to also set the resulting string as the layer's subset filter.

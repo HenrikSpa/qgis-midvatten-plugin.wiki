@@ -23,7 +23,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from qgis.core import QgsApplication, QgsProject  # noqa: E402
 
 WIKI = Path("/wiki")
-ZIP_PATH = WIKI / "tutorial_data/midvatten_tutorial_data_1.9.0.zip"
+ZIP_PATH = WIKI / "tutorial_data/midvatten_tutorial_data_2.0.0.zip"
 
 
 def main() -> int:

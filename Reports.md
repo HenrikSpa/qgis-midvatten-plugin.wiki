@@ -9,7 +9,7 @@ Midvatten has four report tools, all under **Midvatten ▸ Reports**. Each one w
 
 Every example below uses the [[tutorial dataset|tutorial_data/README]]; the tables the reports read are described in [[Database-tables]].
 
-> **Changed in 1.9.0:** every text value written into a report is HTML-escaped, so data containing `<`, `>`, `&` or quotes can no longer break the page or inject markup. The one deliberate exception is `obs_points.com_html`, which the schema defines as rich text in HTML and which is therefore still written through as markup. Reports are also written to a fresh private temporary folder per run instead of a fixed shared path, and the folder is swept when QGIS exits.
+> **Changed in 2.0.0:** every text value written into a report is HTML-escaped, so data containing `<`, `>`, `&` or quotes can no longer break the page or inject markup. The one deliberate exception is `obs_points.com_html`, which the schema defines as rich text in HTML and which is therefore still written through as markup. Reports are also written to a fresh private temporary folder per run instead of a fixed shared path, and the folder is swept when QGIS exits.
 
 **Where reports end up.** Each report is written to a new private temporary directory and opened with your system's default handler for HTML files. The file stays readable for as long as the QGIS session lasts, so the browser tab keeps working; if you want to keep a report, save it from the browser.
 
@@ -29,7 +29,7 @@ Plots (time series, sections, Piper diagrams) live on their own page: [[Plots]].
 3. **Midvatten ▸ Reports ▸ General drill report**, or the toolbar button.
 4. The report opens in your web browser.
 
-![General drill report for Pz0917](images/1.9.0/reports_drill_report.png)
+![General drill report for Pz0917](images/2.0.0/reports_drill_report.png)
 
 **What each quadrant holds**
 
@@ -45,7 +45,7 @@ Plots (time series, sections, Piper diagrams) live on their own page: [[Plots]].
 - Selecting several boreholes gives **one** report containing all of them, in obsid order, not one browser tab per borehole. The report title lists every obsid.
 - While the report is being written a progress dialog says *"Generating report…"* with a **Cancel** button. Cancelling stops after the borehole in progress, and the partial report is still opened.
 
-  > **Changed in 1.9.0:** the progress dialog with a working **Cancel** is new. Before, a large selection simply froze QGIS.
+  > **Changed in 2.0.0:** the progress dialog with a working **Cancel** is new. Before, a large selection simply froze QGIS.
 - Selection is checked before the tool starts. With nothing selected the message bar says *"Error, select at least one object in the qgis layer!"* and *"Error, you have to select some features!"*; if the active layer has no `obsid` field, *"Select a layer that has a 'obsid' field first."*; with no layer active at all, *"Error, you have to select a relevant layer!"*.
 - If the tool is reached with an empty obsid list anyway it says *"Select at least one object in the layer first."*
 - The report is bilingual: with QGIS running in Swedish you get the Swedish labels and column set, otherwise the English ones.
@@ -66,7 +66,7 @@ The window is titled **Custom general report**.
 1. Make `obs_points` the active layer and select the boreholes.
 2. **Midvatten ▸ Reports ▸ Custom drill report**. The settings window opens.
 
-![Custom drill report settings](images/1.9.0/reports_custom_drill_dialog.png)
+![Custom drill report settings](images/2.0.0/reports_custom_drill_dialog.png)
 
 3. Edit the three column lists — one attribute per line. Append `;n` to an attribute to round it to *n* decimals, for example `east;2`.
 4. Click **Ok**. The report opens in your web browser.
@@ -99,7 +99,7 @@ The window is titled **Custom general report**.
 - With nothing selected: *"Must select at least 1 obsid in selected layer"*.
 - A progress dialog says *"Generating report…"* with a **Cancel** button while the boreholes are written.
 
-  > **Changed in 1.9.0:** the progress dialog with a working **Cancel** is new.
+  > **Changed in 2.0.0:** the progress dialog with a working **Cancel** is new.
 - A column-width field that is not two values separated by `;` is reported as *"Column width not entered correctly, must be like x;y. Was %s"* and `2*;3*` is used instead.
 - All selected boreholes go into one report file, in obsid order.
 
@@ -120,7 +120,7 @@ The window is titled **Custom general report**.
 4. **Midvatten ▸ Reports ▸ Water quality table**, or the toolbar button.
 5. The report opens in your web browser.
 
-![Water quality table: one table per selected observation point, one column per sampling date](images/1.9.0/reports_wqual_table.png)
+![Water quality table: one table per selected observation point, one column per sampling date](images/2.0.0/reports_wqual_table.png)
 
 Each table starts with a header row of the obsid repeated across the columns, then a `date_time` row and — if you set a sorting column — a third header row naming it. Below those come the parameter rows, labelled `parameter, unit` when a unit column is configured.
 
@@ -163,13 +163,13 @@ The window is titled **Compact water quality report**. Its settings are stored w
 1. Select the observation points you want in `obs_points`, or select the rows you want directly in a `w_qual_lab` layer.
 2. **Midvatten ▸ Reports ▸ Compact water quality reports**.
 
-![Compact water quality report settings](images/1.9.0/reports_compact_wqual_dialog.png)
+![Compact water quality report settings](images/2.0.0/reports_compact_wqual_dialog.png)
 
 3. Under **Table data**, choose whether to read from a database table (restricted to the selected obsids) or from the selected features of the active layer, and pick the **Value column**.
 4. Set the **Aggregation**, **Table layout**, **Date_time layout** and sorting to taste.
 5. Click **Ok**. The report opens in your web browser.
 
-![Compact water quality report output for Pz0917](images/1.9.0/reports_compact_wqual_output.png)
+![Compact water quality report output for Pz0917](images/2.0.0/reports_compact_wqual_output.png)
 
 That figure shows the beginning of a report for `Pz0917` alone: three header rows (`obsid`, `date_time`, `report`), ten data columns per table, and the parameters down the left-hand side. The next block of ten columns follows as the next table.
 

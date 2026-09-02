@@ -29,7 +29,7 @@ The tool reads the `obsid` column of the *active layer* and then queries the cho
 3. Select the points you want. With the tutorial data, select `Pz0903`, `Pz0915` and `Pz0916` — three piezometers whose levels sit in the same range, so all three curves stay readable.
 4. **Midvatten ▸ Plots ▸ Time series plot**, or the toolbar button.
 
-![Time series plot of w_levels.level_masl for three selected wells](images/1.9.0/plots_tsplot.png)
+![Time series plot of w_levels.level_masl for three selected wells](images/2.0.0/plots_tsplot.png)
 
 The window is an ordinary matplotlib figure: the navigation toolbar zooms, pans and saves to file, and the legend can be dragged out of the way.
 
@@ -69,7 +69,7 @@ Like the time series plot it reads the `obsid` column of the active layer and ta
 3. Select the lines to plot — in the tutorial data the seismic lines `S1`, `S2` and `S3`.
 4. **Midvatten ▸ Plots ▸ Scatter plot**, or the toolbar button.
 
-![Scatter plot of seismic_data for three selected obs_lines](images/1.9.0/plots_xyplot.png)
+![Scatter plot of seismic_data for three selected obs_lines](images/2.0.0/plots_xyplot.png)
 
 **Options**
 
@@ -110,7 +110,7 @@ The bars are ordered along whichever coordinate axis spreads the selected points
 2. Select the boreholes. In the tutorial data, `Pz0903`, `Pz0905`, `Pz0917` and `Pz0918` all have several layers each.
 3. **Midvatten ▸ Plots ▸ Stratigraphy plot**, or the toolbar button. The **Identify Results** window opens.
 
-![Stratigraphy plot for four selected piezometers](images/1.9.0/plots_stratigraphy.png)
+![Stratigraphy plot for four selected piezometers](images/2.0.0/plots_stratigraphy.png)
 
 4. Switch between **Geo** and **Hydro** colouring, and choose what text to write beside each layer.
 5. **Print** opens the system print dialog (landscape by default), which is also how you get the diagram to PDF.
@@ -160,7 +160,7 @@ You can also run it with no line at all: select points in a point layer only, an
 
 #### The Settings tab
 
-![Section plot settings panel, on the dock's Settings tab](images/1.9.0/plots_section_dialog.png)
+![Section plot settings panel, on the dock's Settings tab](images/2.0.0/plots_section_dialog.png)
 
 **Replot** at the top redraws with the current settings. Below it are six collapsible groups. Most settings are remembered with the QGIS project.
 
@@ -232,21 +232,21 @@ You can also run it with no line at all: select points in a point layer only, an
 
 #### Well screens
 
-> **Changed in 1.9.0:** the screen overlay is new. It draws the rows of the `screen` table, with the style of each screen taken from `zz_screen_plots`.
+> **Changed in 2.0.0:** the screen overlay is new. It draws the rows of the `screen` table, with the style of each screen taken from `zz_screen_plots`.
 
 Set **Screens:** to **Behind** or **On top** and the screened interval of every plotted borehole is drawn as its own bar. **Behind** with a **Screen width factor** above 1 leaves the screen visible as a collar around the stratigraphy bar; **On top** covers the stratigraphy instead. Each screen's fill colour, edge colour, hatch and line width come from the `zz_screen_plots` row matching its `screen.screenshort`, falling back to the `default` row — so `pvc solid`, `jws` and `stainless` can each look different, and they appear in the legend as `screen pvc solid`, `screen jws` and so on.
 
-![Section along vlf02 with well screens drawn behind the stratigraphy bars](images/1.9.0/plots_section_screens.png)
+![Section along vlf02 with well screens drawn behind the stratigraphy bars](images/2.0.0/plots_section_screens.png)
 
 If `zz_screen_plots` cannot be read the plugin still draws the screens, with a plain fallback style and the message *"Getting screen styles from zz_screen_plots failed, using fallback"*.
 
 #### TEM inversion models
 
-> **Changed in 1.9.0:** support for TEM2Go inversion models, including the data-fit subplot and gaps in the model, is new.
+> **Changed in 2.0.0:** support for TEM2Go inversion models, including the data-fit subplot and gaps in the model, is new.
 
 Rows in `tem_data` hold, per position along the line, an elevation, a depth of investigation and matching lists of layer thicknesses and resistivities. Pick the model under **Inversion model name** and it is painted as a resistivity section under the boreholes; everything below the DOI is drawn at the lower **Alpha below doi** so you can see at a glance where the model stops being reliable.
 
-![Section along vlf02 with the TEM inversion tutorial_inversion painted](images/1.9.0/plots_section_tem.png)
+![Section along vlf02 with the TEM inversion tutorial_inversion painted](images/2.0.0/plots_section_tem.png)
 
 If the database has no `tem_data` table the combo box is empty and its tooltip says *"Upgrade (export) the database to add the table tem_data."* The `profile_images` list behaves the same way, showing *"Table profile_images missing in database."* Both tables are added by exporting to a new SpatiaLite database — see [[Export-data]].
 
@@ -259,7 +259,7 @@ The figure carries the usual matplotlib navigation toolbar plus two Midvatten bu
 | **Reverse x-axis** | Flip the section left to right, for when the line was digitised in the direction opposite to how you want to present it |
 | **Detach fig** | Move the figure out of the dock into its own window, so it can be made large or put on a second screen |
 
-> **Changed in 1.9.0:** **Reverse x-axis** and **Detach fig** are new, and so is the section line name in the x-axis label.
+> **Changed in 2.0.0:** **Reverse x-axis** and **Detach fig** are new, and so is the section line name in the x-axis label.
 
 **Right-click anywhere in the section** and QGIS flashes the corresponding position on the section line in the map canvas — the quickest way to answer "where along the line is this?".
 
@@ -281,7 +281,7 @@ The figure carries the usual matplotlib navigation toolbar plus two Midvatten bu
 
 It is a persistent window (**Custom plot generator for Midvatten plugin**): choosing the menu entry again raises the one you already have open.
 
-![Custom plot generator with a water level chart](images/1.9.0/plots_custom_dialog.png)
+![Custom plot generator with a water level chart](images/2.0.0/plots_custom_dialog.png)
 
 **Steps**
 
@@ -332,11 +332,11 @@ The **Settings** tab of the window holds the appearance settings:
 
 #### Fix style files
 
-> **Changed in 1.9.0:** this dialog is new. It repairs style files that were written against a different matplotlib version.
+> **Changed in 2.0.0:** this dialog is new. It repairs style files that were written against a different matplotlib version.
 
 Matplotlib renames and removes `rcParams` keys between versions, and a style file containing a key this matplotlib does not know makes the plot fail. **Fix styles...** scans every `.mplstyle` file in your stylelib folder (under matplotlib's config directory) and lists what it found.
 
-![Fix style files dialog](images/1.9.0/plots_custom_fix_styles.png)
+![Fix style files dialog](images/2.0.0/plots_custom_fix_styles.png)
 
 Each row is one style file, either *"%s  —  OK"* or *"%s  —  %d unknown key(s): %s"* naming the offending keys. Files with unknown keys start out ticked.
 
@@ -373,7 +373,7 @@ Concentrations must be stored **in mg/l**; the plugin converts them to meq/l its
 4. Make `obs_points` (or a view over it) the active layer and select the points to plot.
 5. **Midvatten ▸ Plots ▸ Piper diagram**, or the toolbar button.
 
-![Piper diagram of the selected observation points](images/1.9.0/plots_piper.png)
+![Piper diagram of the selected observation points](images/2.0.0/plots_piper.png)
 
 **Options**
 

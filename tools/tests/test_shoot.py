@@ -118,7 +118,7 @@ class _NS:
         self.figures = figures
         self.db = "/wiki/tutorial_data/build/tutorial.sqlite"
         self.project = "/wiki/tutorial_data/build/midvatten_tutorial.qgz"
-        self.out = "images/1.9.0"
+        self.out = "images/2.0.0"
         self.plugin = "/plugin"
         self.dpi = 1
         self.per_scene = False

@@ -24,7 +24,7 @@ Every example below uses the [[tutorial dataset|tutorial_data/README]].
 1. Select the observation points you want in the `obs_points` layer — for example `OW100`, `PW1001` and `Pz0917` — and any lines in `obs_lines`. Select nothing to export the whole database.
 2. **Midvatten ▸ Export data from database ▸ Export to a set of csv files**. The **Export to CSV** dialog opens.
 
-   ![Export to CSV dialog](images/1.9.0/export_csv_dialog.png)
+   ![Export to CSV dialog](images/2.0.0/export_csv_dialog.png)
 3. Click **Browse…** and pick the destination folder. The **Export folder:** field is read-only and shows *"Select export folder…"* until you have chosen one; **OK** stays disabled until then.
 4. Leave **Convert rich-text (HTML) fields to plain text** checked unless you want the raw HTML.
 5. Click **OK**. Each written file is confirmed in the QGIS message bar with *"Data written to file %s."*
@@ -46,7 +46,7 @@ Every example below uses the [[tutorial dataset|tutorial_data/README]].
 - Existing files with the same names in the destination folder are overwritten without asking.
 - The HTML conversion only touches `com_html`; every other text column is exported byte for byte.
 
-> **Changed in 1.9.0:** the export used to start straight from a folder picker. It now has a dialog, and the new **Convert rich-text (HTML) fields to plain text** option — on by default — fixes the broken rows that a rich-text comment used to produce when the CSV was opened in a spreadsheet.
+> **Changed in 2.0.0:** the export used to start straight from a folder picker. It now has a dialog, and the new **Convert rich-text (HTML) fields to plain text** option — on by default — fixes the broken rows that a rich-text comment used to produce when the CSV was opened in a spreadsheet.
 
 **Data written.** Nothing is written to the database; the export only reads it. The result is one `.csv` file per table in the folder you chose (see [[Database-tables]] for what each file contains).
 
@@ -55,7 +55,7 @@ Every example below uses the [[tutorial dataset|tutorial_data/README]].
 ### Export to another spatialite database
 *Menu:* Midvatten ▸ Export data from database ▸ Export to another spatialite database · *Toolbar:* no · *Requires:* a database selected in Settings, and no Midvatten table loaded in QGIS in edit mode
 
-**What it does.** Creates a brand new SpatiaLite database on the current Midvatten schema and copies your data into it. Because the destination is always created fresh, this is two things at once: a way to hand a colleague a self-contained database holding only the observation points they need, and the supported route for moving a Midvatten 1.x SpatiaLite database onto the 1.9.0 schema — the old `w_levels_logger.source` column is turned into `w_logger_series` rows on the way (see below). PostgreSQL/PostGIS databases are migrated with SQL instead; the plugin does not automate that.
+**What it does.** Creates a brand new SpatiaLite database on the current Midvatten schema and copies your data into it. Because the destination is always created fresh, this is two things at once: a way to hand a colleague a self-contained database holding only the observation points they need, and the supported route for moving a Midvatten 1.x SpatiaLite database onto the 2.0.0 schema — the old `w_levels_logger.source` column is turned into `w_logger_series` rows on the way (see below). PostgreSQL/PostGIS databases are migrated with SQL instead; the plugin does not automate that.
 
 **Steps**
 
@@ -63,11 +63,11 @@ Every example below uses the [[tutorial dataset|tutorial_data/README]].
 2. **Midvatten ▸ Export data from database ▸ Export to another spatialite database**. If the source database contains rows sharing an obsid and a timestamp, a *Duplicate timestamps detected* question appears first, lists the affected tables with counts, explains that the exported database keeps only the earliest duplicate row per timestamp, and asks *"Continue with export?"* Answer **No** and clean the duplicates up first — [[Edit-data]] has a duplicate resolver for logger data.
 3. The dialog opens, titled **Export to SpatiaLite database (selected)** when something is selected and **Export to SpatiaLite database (all)** when nothing is. **EPSG code:** is pre-filled with the SRID of the source `obs_points` table, and the two timezone fields with the time zones recorded in the source database.
 
-   ![Export to SpatiaLite database dialog](images/1.9.0/export_spatialite_dialog.png)
+   ![Export to SpatiaLite database dialog](images/2.0.0/export_spatialite_dialog.png)
 4. Set **Database path:** with **Browse…** — the file must not exist yet — and click **OK**.
 5. A first progress dialog says *"Creating new database, please wait..."* while the empty database is built; it has no Cancel button. The copy then runs in a second progress dialog, *"Exporting data, please wait..."*, whose label becomes *"Exporting: "* plus the table name as each table starts, and whose bar counts the rows written.
 
-   ![SpatiaLite export progress dialog](images/1.9.0/export_spatialite_progress.png)
+   ![SpatiaLite export progress dialog](images/2.0.0/export_spatialite_progress.png)
 6. When it finishes you get *"Export done, see differences in log message panel"*. The log holds a table of row counts headed *"Tables with different number of rows:"* — comparing source and export tells you at a glance what your selection left out.
 
 **Options**
@@ -90,7 +90,7 @@ Every example below uses the [[tutorial dataset|tutorial_data/README]].
 - Leaving **Database path:** empty stops the export with *"No destination path specified."*, and pointing it at a file that already exists stops it with *"A database with the chosen name already existed. Cancelling..."* — the destination is always created from scratch, never written into. If the new database cannot be created you get *"Export to spatialite failed, see log message panel"*, and a failure during the copy gives *"Export failed, see log message panel"* or *"Export failed unexpectedly."*
 - The new database keeps only the spatial reference systems it needs, and is vacuumed at the end, so the file is as small as it can be.
 
-> **Changed in 1.9.0:** the export runs in a worker thread with a real progress dialog and a working **Cancel** that removes the partial file; the source database is checked for duplicate timestamps before anything is written; and the `w_levels_logger.source` column is migrated into the new `w_logger_series` table instead of being dropped.
+> **Changed in 2.0.0:** the export runs in a worker thread with a real progress dialog and a working **Cancel** that removes the partial file; the source database is checked for duplicate timestamps before anything is written; and the `w_levels_logger.source` column is migrated into the new `w_logger_series` table instead of being dropped.
 
 **Data written.** A new SpatiaLite file containing every table of [[Database-tables]] that had rows to copy, plus `w_logger_series.obsid`, `.source`, `.description` and `w_levels_logger.series_id` when a 1.x database is migrated. The source database is not modified.
 
@@ -107,7 +107,7 @@ Each location in the app is named `obsid.<Location suffix>`, and each sub-locati
 
 1. **Midvatten ▸ Export data from database ▸ Export to FieldLogger or FieldForm format**. The **Export to Fieldlogger dialog** window opens with the left panel of buttons and one input field group.
 
-   ![Export to FieldLogger dialog](images/1.9.0/export_fieldlogger_dialog.png)
+   ![Export to FieldLogger dialog](images/2.0.0/export_fieldlogger_dialog.png)
 2. Choose the **Export format**: **FieldLogger** (a `;`-separated `.csv`) or **FieldForm** (a `.json`).
 3. Click **Default settings** to fill the dialog with a ready-made set of input fields and three groups (`level`, `comment`, `quality`), or build your own with **Create Input Fields**.
 4. In the **Create Input Fields** dialog, either type a **name** directly or pick a **parameter** and a **unit** by browsing a **table** and **column** of the database — the two are joined into `parameter.unit`. Set the **type**, and a **hint** for the field worker. Click **Add input field**; the field appears in the list to the right. Copy the lines you want from that list and paste them into an **Input fields** box in the main window.
@@ -158,6 +158,6 @@ Main window:
 - **Keep the FieldForm file name pattern.** FieldForm's FTP sync only downloads files named `locations*.json` and imports each file name once, so use a new name for every export — the proposed `locations_<today>.json` does that for you.
 - If the file cannot be written you get *"Writing of file failed!: %s "*.
 
-> **Changed in 1.9.0:** FieldForm is supported alongside FieldLogger, with its own input types and the `options` and `default value` fields; **Default settings**, **Clear settings** and **Settings strings** now rebuild the open window instead of requiring a restart; and the preview opens in a resizable, scrollable window.
+> **Changed in 2.0.0:** FieldForm is supported alongside FieldLogger, with its own input types and the `options` and `default value` fields; **Default settings**, **Clear settings** and **Settings strings** now rebuild the open window instead of requiring a restart; and the preview opens in a resizable, scrollable window.
 
 **Data written.** Nothing is written to the database. The result is one `.csv` (FieldLogger) or `.json` (FieldForm) location file, plus the input field settings stored in the QGIS project when you press **Save settings** or **Export**.

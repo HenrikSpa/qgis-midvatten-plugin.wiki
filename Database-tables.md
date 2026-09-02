@@ -178,7 +178,7 @@ Unique: `obsid, parameter`
 
 Water quality readings from a logger — conductivity, temperature and similar parameters recorded automatically. Structurally close to `w_qual_field` but keyed on `instrument` rather than `staff`.
 
-Databases created before 1.9.0 may not have this table; **Add non-essential data tables** (see [[Database-management]]) creates it.
+Databases created before 2.0.0 may not have this table; **Add non-essential data tables** (see [[Database-management]]) creates it.
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
@@ -402,7 +402,7 @@ Unique: `obsid`
 
 Historical positions and elevations for an observation point. Each row records the values valid from `valid_from_date`, with `valid` marking whether the entry is still the current one.
 
-`obs_points` always holds the current position; this table is where superseded coordinates and measuring-point elevations are kept. Databases created before 1.9.0 may not have it — **Add non-essential data tables** (see [[Database-management]]) creates it.
+`obs_points` always holds the current position; this table is where superseded coordinates and measuring-point elevations are kept. Databases created before 2.0.0 may not have it — **Add non-essential data tables** (see [[Database-management]]) creates it.
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|

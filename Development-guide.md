@@ -89,7 +89,7 @@ python3 -m pytest tools/tests tools/tutorial_data/tests -q
 shoot.py exec -- python3 -m pytest tools/tutorial_data/tests -q
 ```
 
-Figures are captured by scene modules under `tools/screenshots/scenes/`: each module sets a `FIGURES` list and defines `scene(ctx)`, which uses the `Context` helper from `tools/screenshots/runner.py` (layer lookup, selection, modal-dialog capture, message-bar capture, and so on) to drive the plugin and save PNGs. To add a figure: write or extend a scene module, add a matching entry to `tools/screenshots/manifest.toml` (its `pages` list names the wiki page(s) that must reference it), then reference the figure from that page as a markdown image whose target is the figure's PNG under `images/1.9.0/`.
+Figures are captured by scene modules under `tools/screenshots/scenes/`: each module sets a `FIGURES` list and defines `scene(ctx)`, which uses the `Context` helper from `tools/screenshots/runner.py` (layer lookup, selection, modal-dialog capture, message-bar capture, and so on) to drive the plugin and save PNGs. To add a figure: write or extend a scene module, add a matching entry to `tools/screenshots/manifest.toml` (its `pages` list names the wiki page(s) that must reference it), then reference the figure from that page as a markdown image whose target is the figure's PNG under `images/2.0.0/`.
 
 To rebuild the tutorial dataset:
 

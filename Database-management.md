@@ -6,7 +6,7 @@ Midvatten has seven database-management tools, all under **Midvatten ▸ Databas
 | Populate an existing PostgreSQL/PostGIS database with the Midvatten schema | [Make selected PostgreSQL database into a Midvatten project database](#make-selected-postgresql-database-into-a-midvatten-project-database) |
 | Defragment the database and reclaim disk space after imports or deletes | [Vacuum the database](#vacuum-the-database) |
 | Make a dated zip copy of a SpatiaLite database file | [Backup the database](#backup-the-database) |
-| Add legacy tables (`w_qual_logger`, `spatial_history`, `tem_data`) to a database created before 1.9.0 | [Add non-essential data tables](#add-non-essential-data-tables) |
+| Add legacy tables (`w_qual_logger`, `spatial_history`, `tem_data`) to a database created before 2.0.0 | [Add non-essential data tables](#add-non-essential-data-tables) |
 | Load the standard set of observation-data layers into the QGIS project | [Load default db-layers to qgis](#load-default-db-layers-to-qgis) |
 | Fix an attribute table that stops at 100 rows in a SpatiaLite layer | [Fix 100-row attribute-table cap (refresh SpatiaLite layer statistics)](#fix-100-row-attribute-table-cap-refresh-spatialite-layer-statistics) |
 
@@ -56,7 +56,7 @@ Every example below uses the [[tutorial dataset|tutorial_data/README]]; the tabl
 2. Open the Settings dock (see [[Settings]]), go to the **DB** tab, set **Database type** to `postgis`, and pick a **Connections** entry and the target **Schema**.
 3. **Midvatten ▸ Database management ▸ Make selected PostgreSQL database into a Midvatten project database**. The **Create new Midvatten PostGIS database** dialog opens.
 
-   ![Create a new PostGIS Midvatten database](images/1.9.0/db_new_postgis_dialog.png)
+   ![Create a new PostGIS Midvatten database](images/2.0.0/db_new_postgis_dialog.png)
 
 4. Pick **Locale:**, adjust **EPSG code:**, **Logger timezone (w_levels_logger):** and **Levels timezone (w_levels):** as for the SpatiaLite dialog above.
 5. Click **OK**.
@@ -67,7 +67,7 @@ Same four controls as [Create a new Midvatten project database](#create-a-new-mi
 
 **Notes and messages.** Without `psycopg2` available, PostgreSQL support is unavailable and the Settings dock reports it (it is included in official QGIS installers). If no PostgreSQL connection is currently selected the tool does not run and the Settings dock is where you fix it — *"Database setting was empty. Check DB tab in Midvatten settings."* If the selected connection is not a PostgreSQL one, creation stops with *"Database type postgis not selected, check Midvatten settings!"*
 
-> **Changed in 1.9.0:** PostgreSQL/PostGIS databases now support configurable schemas — pick any schema in the Settings dock's **Schema** combo, not just `public`, so several Midvatten projects can share one PostgreSQL server without table-name conflicts.
+> **Changed in 2.0.0:** PostgreSQL/PostGIS databases now support configurable schemas — pick any schema in the Settings dock's **Schema** combo, not just `public`, so several Midvatten projects can share one PostgreSQL server without table-name conflicts.
 
 **Data written.** The `postgis` extension (schema `public`); the target schema if it did not exist; all tables, views and triggers (see [[Database-tables]]); `zz_*` data-domain rows; the `midv_to_instant()` function; `about_db`.
 
@@ -104,7 +104,7 @@ None — this action takes no dialog.
 1. **Midvatten ▸ Database management ▸ Backup the database**.
 2. On SpatiaLite, a file named `<original file name><YYYYMMDDTHHMM>.zip` appears next to the database, and the message bar confirms it.
 
-   ![Message bar confirming the database backup was written](images/1.9.0/db_backup_message.png)
+   ![Message bar confirming the database backup was written](images/2.0.0/db_backup_message.png)
 
    The screenshot shows a "3 more" badge in the message bar — that is QGIS collapsing earlier, unrelated messages from the same session, not part of the backup confirmation itself.
 
@@ -121,7 +121,7 @@ None — this action takes no dialog.
 ### Add non-essential data tables
 *Menu:* Midvatten ▸ Database management ▸ Add non-essential data tables · *Toolbar:* no · *Requires:* a database selected in Settings
 
-**What it does.** Adds `w_qual_logger`, `spatial_history` and `tem_data` to a database that was created before 1.9.0 and therefore does not already have them. Databases created with [Create a new Midvatten project database](#create-a-new-midvatten-project-database) or [Make selected PostgreSQL database into a Midvatten project database](#make-selected-postgresql-database-into-a-midvatten-project-database) on 1.9.0 already have these tables, so running this tool on them is a harmless no-op backfill.
+**What it does.** Adds `w_qual_logger`, `spatial_history` and `tem_data` to a database that was created before 2.0.0 and therefore does not already have them. Databases created with [Create a new Midvatten project database](#create-a-new-midvatten-project-database) or [Make selected PostgreSQL database into a Midvatten project database](#make-selected-postgresql-database-into-a-midvatten-project-database) on 2.0.0 already have these tables, so running this tool on them is a harmless no-op backfill.
 
 **Steps**
 
@@ -155,7 +155,7 @@ None — this action takes no dialog.
 
 **Notes and messages.** If `screen` is missing from the database, the **Screens** tab still appears but shows a placeholder message explaining that the screen table is not present and inviting you to migrate the database (see [Upgrading a 1.x database](#upgrading-a-1x-database)). If the relation could not be created for any other reason, the plugin logs *"Failed to create obs_points_screen relation"*.
 
-> **Changed in 1.9.0:** a **Screens** tab, linked to `obs_points` through this relation, was added to the loaded form.
+> **Changed in 2.0.0:** a **Screens** tab, linked to `obs_points` through this relation, was added to the loaded form.
 
 **Data written.** None in the database; adds layers, a group, styles and a relation to the QGIS project.
 
