@@ -1,5 +1,9 @@
 # FAQ
 
+### I cannot find Midvatten in the Plugin Manager
+
+Version 2.0.0 is published as an experimental plugin, so it is hidden by default. In **Plugins ▸ Manage and Install Plugins…**, open the **Settings** tab and tick **Show also Experimental Plugins**, then search for **Midvatten** — see [Installation](Installation#install-from-the-plugin-repository).
+
 ### The attribute table shows only 100 rows
 
 SpatiaLite caches layer feature counts, and a missing statistics row makes QGIS cap the attribute table at 100. Run **Midvatten ▸ Database management ▸ Fix 100-row attribute-table cap (refresh SpatiaLite layer statistics)**. This applies to SpatiaLite databases only; PostGIS is not affected.

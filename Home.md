@@ -45,6 +45,8 @@ Start with [[Installation]], then [[Getting-started]], which builds a project fr
 | ≥ 3.16 | 1.6.10 |
 | ≥ 3.4.5 | ≤ 1.6.9 |
 
+> **Experimental flag:** version 2.0.0 is published as an experimental plugin. Tick **Show also Experimental Plugins** in the Plugin Manager's Settings tab to see it — see [Installation](Installation#install-from-the-plugin-repository).
+
 ## Get help
 
 Ask on [GIS StackExchange](http://gis.stackexchange.com/search?q=midvatten), or report a bug with screenshots and a description on the [issue tracker](https://github.com/henrikspa/qgis-midvatten-plugin/issues?state=open). Also see the [[FAQ]].
