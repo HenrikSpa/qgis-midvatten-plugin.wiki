@@ -1,130 +1,111 @@
-# 1. Getting started
+This tutorial builds a small Midvatten project from scratch using the [[tutorial dataset|tutorial_data/README]] — download the zip linked there and unpack it somewhere convenient before starting. Each part below ends with what you should see; if something looks different, back up and re-check the previous step.
 
-This page covers the initial steps to set up a Midvatten project: creating a database, configuring the plugin settings, loading default layers, and adding your first observation points.
+![The Midvatten menu](images/1.9.0/home_midvatten_menu.png)
 
----
+## 1. Install and open the Settings dock
 
-## Create a new and empty database
+Install the plugin as described in [[Installation]] (on first start, a `qpip` dialog offers to install the required Python packages — click **Install**). Once installed, the **Midvatten** menu and toolbar shown above appear in QGIS.
 
-### SpatiaLite (SQLite) database
+Open the Midvatten Settings dock with **F6**, or **Midvatten → Midvatten Settings**. It docks on the side of the QGIS window with a **DB** tab and tabs for **TSplot**, **XYplot**, **WQual report** and **Piper** — see [[Settings]] for every control. Leave it open; you will select a database in it in the next part.
 
-1. Select **Midvatten → Database Management → Create a new empty Midvatten DB**
-2. In the dialog, select your desired coordinate reference system (CRS) and locale
-3. Set the file path and name for the new `.sqlite` database file
-4. Click **OK** — a new database is created with the full predefined Midvatten schema
+**You should see:** the Midvatten Settings dock, database type empty, no database selected yet.
 
-> **Figure needed** — `images/create_new_db_dialog.png`
-> _Show the "Create new Midvatten DB" dialog with the CRS selector, locale dropdown, and file path field visible._
+## 2. Create the tutorial database
 
-### PostgreSQL / PostGIS database
+**Midvatten → Database Management → Create a new Midvatten project database**
 
-1. Select **Midvatten → Database Management → Populate a PostGIS database to a new Midvatten project DB**
-2. Connect to your PostgreSQL server
-3. Optionally specify a **database schema** (useful when sharing a PostgreSQL server across multiple projects)
-4. Click **OK** to populate the database with the Midvatten schema
+![Create a new Midvatten project database](images/1.9.0/getting_started_new_db_dialog.png)
 
-> **Figure needed** — `images/create_postgis_dialog.png`
-> _Show the PostGIS population dialog with the connection settings and optional schema field._
+The dialog defaults to locale `en_US` and EPSG `4326`. For this tutorial:
 
----
+1. Leave **Locale:** at `en_US`.
+2. Change **EPSG code:** to `3006` (SWEREF99 TM, the CRS the tutorial dataset's coordinates are in).
+3. Leave **Logger timezone (w_levels_logger):** and **Levels timezone (w_levels):** empty.
+4. Set **Database path:** to `tutorial_new.sqlite` (browse to a folder you can find again).
+5. Click **OK**.
 
-## Midvatten settings
+**You should see:** a new, empty `tutorial_new.sqlite` file with the full Midvatten schema, and the DB tab of the Settings dock now shows **Database type: spatialite** with that path in **Select db**.
 
-Open the Midvatten settings panel using any of:
-- **Midvatten → Midvatten Settings**
-- Keyboard shortcut **F6**
-- The Midvatten Settings button in the toolbar
+## 3. Load the default layers
 
-> **Figure needed** — `images/settingsdockdialog_v2.png`
-> _Show the Midvatten Settings dock panel with the database path field and the tab bar showing TSplot, XYplot, WQual report, Piper tabs. The database should be set to a real path._
+**Midvatten → Database Management → Load default db-layers to qgis**
 
-The settings panel has the following tabs:
+![Layers panel after Load default db-layers](images/1.9.0/getting_started_layers_panel.png)
 
-| Tab | Purpose |
-|---|---|
-| Main | Select the active database (SQLite file path or PostGIS connection) |
-| TSplot | Settings for time series plots |
-| XYplot | Settings for XY scatter plots |
-| WQual report | Settings for water quality reports |
-| Piper | Settings for Piper diagrams |
+This adds a `Midvatten_OBS_DB` group to the Layers panel with the plugin's default layers and edit forms: `obs_points`, `obs_lines`, `screen`, `stratigraphy`, `w_levels`, `w_flow`, `w_qual_lab`, `w_qual_field`, `comments`, and the read-only spatial views `obs_p_w_qual_field`, `obs_p_w_qual_lab`, `obs_p_w_lvl`, `obs_p_w_lvl_logger`, `obs_p_w_strat`, `w_lvls_last_geom`. Since the database is empty so far, none of them have features yet.
 
----
+`w_levels_logger` and `w_logger_series` (the raw logger-reading tables) are not part of this group — load them separately with **Midvatten → Utilities → Load data tables to qgis** once you have logger data to look at (part 6).
 
-## Load default layers
+**You should see:** an empty `Midvatten_OBS_DB` group in the Layers panel with the layers listed above.
 
-After selecting a database in settings, load all default layers with predefined symbology and custom edit forms:
+## 4. Import the observation points, lines, stratigraphy and water levels
 
-1. Confirm the correct database is selected in Midvatten Settings
-2. Select **Midvatten → Load default db-layers to QGIS**
-3. The following layer group is added to the QGIS layer panel:
+Use **Midvatten → Import data → Import data using general csv format** four times, once per file (full reference: [[Import-data]]):
 
-> **Figure needed** — `images/layers_panel_v2.png`
-> _Show the QGIS layer panel with the Midvatten layer group expanded, listing the default layers (obs_points, obs_lines, w_levels, stratigraphy, screen, etc.)._
+1. `csv/obs_points.csv` → table `obs_points`
+2. `csv/obs_lines.csv` → table `obs_lines` (this file is semicolon-separated and has a `geometry` column holding WKT `LINESTRING` text; map it to the `geometry` column like any other column)
+3. `csv/stratigraphy.csv` → table `stratigraphy`
+4. `csv/w_levels.csv` → table `w_levels`
 
-The default layers include:
-- **obs_points** / **obs_lines** — observation points and survey lines
-- **w_levels** — manual water level measurements
-- **w_levels_logger** — logger time series
-- **w_logger_series** — logger series metadata
-- **screen** — well screen data
-- **stratigraphy** — geological stratigraphy
-- **w_qual_lab** / **w_qual_field** — water quality data
-- Spatial views: **obs_p_w_lvl**, **obs_p_w_strat** (observation points with related data indicated)
+For each file: **Load data from file**, pick the CSV, map each source column to the matching database column (they share names), then run the import.
 
-If your QGIS project CRS matches the database CRS, the map automatically zooms to the extent of the `obs_points` layer.
+**You should see:** points appear on the map for every `obsid` in `obs_points.csv` (the map zooms to them if the project CRS matches EPSG 3006), the `vlf02` and other survey lines from `obs_lines.csv`, and populated attribute tables for `obs_points`, `obs_lines`, `stratigraphy` and `w_levels`.
 
----
+## 5. Look at an observation point's form
 
-## Add observation points and lines
+Open the attribute form for `PW1001` (a drilled piezometer — click it on the map, or open the `obs_points` attribute table and open the form for that row).
 
-1. Select the **obs_points** (or **obs_lines**) layer in the layer panel
-2. Click the edit (pencil) button to start editing
-3. Digitize a point or line on the map
-4. Fill in the attribute form that appears — at minimum, enter a unique **obsid**
+![obs_points attribute form](images/1.9.0/getting_started_obs_points_form.png)
 
-> **Figure needed** — `images/obs_points_form_v2.png`
-> _Show the obs_points attribute form (or the dual-view attribute table) with the obsid, name, and other fields visible._
+Switch to the **Screens** relation tab.
 
-5. Stop editing and save
+![Screens tab in the obs_points form](images/1.9.0/getting_started_obs_points_form_screens.png)
 
-**On choosing obsids**: The obsid is the primary key that links all data tables (`w_levels`, `stratigraphy`, `w_qual_lab`, etc.) to an observation point. Choose an obsid that will remain stable throughout the project's lifetime — renaming it later requires updating all related tables.
+The Screens tab lists the well-screen intervals recorded for this piezometer, from the `screen` table (see [[Database-tables]]). Screen data is not part of the general CSV files used in part 4, so in the database you just built this tab is still empty for every point; the screenshot above shows what it looks like once screen intervals have been entered — either by hand in this same tab, or already present if you use the ready-made database (see the box at the end of this page). `OW100`, a dug well, never has screen rows even in the ready-made database — only piezometers do.
 
----
+**You should see:** the `obs_points` form for `PW1001` with a **Screens** tab alongside the other relation tabs.
 
-## Add isolated observations manually
+## 6. Import logger data
 
-To add data directly to a table without using an import tool:
+**Midvatten → Import data → Import logger data (DiverOffice / Levelogger / Hobo)**
 
-1. Open the attribute table for the target table (e.g., **w_levels** for manual water level readings, **stratigraphy** for geology data)
-2. Click the edit (pencil) button to start editing
-3. Click **Add feature** to insert a new row
-4. Fill in the form or inline row
+Import `logger/OW100_diveroffice.MON`, format **DiverOffice**, for obsid `OW100`. See [[Import-data]] for the full dialog reference.
 
-> **Figure needed** — `images/w_qual_forms_dual_view.png`
-> _Show the dual-view attribute table for w_qual_lab or w_qual_field with the form side visible, showing obsid, parameter, value, and unit fields._
+**You should see:** new rows in `w_logger_series` (one series, obsid `OW100`) and `w_levels_logger` (its readings). If they are not visible in the Layers panel yet, load them with **Midvatten → Utilities → Load data tables to qgis**.
 
-5. Save and stop editing
+## 7. Calculate water level from logger data
 
-Tables available for manual entry:
-- `w_levels` — water level measurements
-- `w_flow` — water flow readings
-- `stratigraphy` — stratigraphy/geology log
-- `w_qual_lab` — laboratory water quality data
-- `w_qual_field` — field water quality measurements
-- `screen` — well screen intervals
+**Midvatten → Edit data → Calculate w level from manual measurements**
 
----
+With the `obs_points` layer active and `OW100` selected, run this tool to turn the logger series plus your manual `w_levels` readings for `OW100` into calculated water levels. Details: [[Edit-data]].
 
-## Reset settings
+**You should see:** additional rows appear in `w_levels` for `OW100`, calculated from the logger series between your manual measurements.
 
-If you move a database file or experience plugin errors related to database paths, reset the plugin settings:
+## 8. First plots
 
-**Midvatten → Utilities → Reset settings**
+Full reference for every plot type: [[Plots]].
 
-This clears the stored database path and table/column metadata from the QGIS project file.
+- **Time series plot**: select `OW100` (in the map or an attribute table) and run **Midvatten → Plots → Time series plot** to see its water level series.
+- **Stratigraphy plot**: select one or more points with stratigraphy data (e.g. `Pz0917`) and run **Midvatten → Plots → Stratigraphy plot**.
+- **Section plot**: run **Midvatten → Plots → Section plot** along the `vlf02` line; if you have the tutorial's `dem/dem_3006.tif` loaded as a raster layer, the section plot uses it for the ground-surface profile.
 
----
+**You should see:** three plot windows — a time series for `OW100`, a stratigraphy log, and a cross-section along `vlf02`.
 
-## Function key shortcuts
+## 9. First report
 
-**F6** opens the Midvatten Settings dock. No other shortcuts are registered.
+Select `Pz0917` and run **Midvatten → Reports → General drill report**. The report opens in your web browser and lists the point's stratigraphy log and water level readings, drawing on the data you imported in parts 4 and 7.
+
+**You should see:** an HTML drill report for `Pz0917` open in your default web browser.
+
+## 10. Where to go next
+
+- [[Import-data]] — every import format, including w quality lab data (Interlab4) and FieldLogger.
+- [[Export-data]] — get data back out as CSV, another SpatiaLite database, or FieldLogger/FieldForm.
+- [[Edit-data]] — the LoggerEditor and Calculate Aveflow tools.
+- [[Plots]] — scatter plots, Piper diagrams, and section plot overlays (TEM data, profile images).
+- [[Database-management]] — PostGIS databases, backups, vacuuming.
+- [[Settings]] — every setting used above, in full.
+
+> **Using the ready-made database instead**
+>
+> If you would rather explore a database that already has all of the tutorial data imported (including screens, logger series, water quality and geophysics), skip parts 2–9: open `midvatten_tutorial.qgz` from the tutorial zip in QGIS, then in the Settings dock's DB tab select `tutorial.sqlite` as the database.
