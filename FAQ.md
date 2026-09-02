@@ -18,7 +18,7 @@ Only PostgreSQL/PostGIS connections need `psycopg2`; SpatiaLite-only use does no
 
 ### The qpip dialog appears on first start
 
-Midvatten depends on `numpy`, `pandas` and `matplotlib`, which the bundled `qpip` dependency manager installs for you. Click **Install** once; qpip will not ask again once the packages are present.
+Midvatten depends on `numpy`, `pandas` and `matplotlib`, which the bundled `qpip` dependency manager installs for you. Leave the defaults and press **OK** once; qpip will not ask again once the packages are present. If the install instead shows a **Command failed** box, see [Python packages and the qpip helper](Installation#python-packages-and-the-qpip-helper) for causes (no internet access to PyPI, a proxy, or a Python without `pip`) and how to install the packages yourself.
 
 ### Why do selection warnings appear in the message bar instead of a popup?
 

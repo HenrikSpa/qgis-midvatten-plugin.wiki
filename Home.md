@@ -8,6 +8,8 @@ Midvatten turns QGIS into an interface for editing and viewing hydrogeological o
 
 Start with [[Installation]], then [[Getting-started]]. The how-to pages below cover each part of the menu in detail.
 
+> **First start:** Midvatten needs three Python packages (numpy, pandas, matplotlib). The qpip helper plugin installs them for you on first start — see [Python packages and the qpip helper](Installation#python-packages-and-the-qpip-helper).
+
 ## Features by menu
 
 | Submenu | Actions |

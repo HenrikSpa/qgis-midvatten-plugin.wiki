@@ -4,7 +4,7 @@ This tutorial builds a small Midvatten project from scratch using the [[tutorial
 
 ## 1. Install and open the Settings dock
 
-Install the plugin as described in [[Installation]] (on first start, a `qpip` dialog offers to install the required Python packages — click **Install**). Once installed, the **Midvatten** menu and toolbar shown above appear in QGIS.
+Install the plugin as described in [[Installation]] (on first start, a `qpip` dialog offers to install the required Python packages — see [Python packages and the qpip helper](Installation#python-packages-and-the-qpip-helper)). Once installed, the **Midvatten** menu and toolbar shown above appear in QGIS.
 
 Open the Midvatten Settings dock with **F6**, or **Midvatten → Midvatten Settings**. It docks on the side of the QGIS window with a **DB** tab and tabs for **TSplot**, **XYplot**, **WQual report** and **Piper** — see [[Settings]] for every control. Leave it open; you will select a database in it in the next part.
 
