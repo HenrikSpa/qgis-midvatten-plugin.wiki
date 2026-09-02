@@ -10,10 +10,10 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-LoggerRow = tuple[datetime, "float | None", "float | None"]
+LoggerRow = tuple[datetime, float | None, float | None]
 
 
-def _mon(location: str, serial: str, rows: list, channels: list) -> str:
+def _mon(location: str, serial: str, rows: list[LoggerRow], channels: list[str]) -> str:
     lines = ["[Logger settings]", f"  Serial number           =..00-{serial}  214.", f"  Location                ={location}",
              f"  Number of channels      ={len(channels)}"]
     for i, name in enumerate(channels, 1):
@@ -26,22 +26,22 @@ def _mon(location: str, serial: str, rows: list, channels: list) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_diveroffice_mon(path: Path, location: str, serial: str, rows: list, channel: str = "WATER HEAD (WC)") -> None:
+def write_diveroffice_mon(path: Path, location: str, serial: str, rows: list[LoggerRow], channel: str = "WATER HEAD (WC)") -> None:
     Path(path).write_text(_mon(location, serial, rows, [channel, "TEMPERATURE"]), encoding="utf-8")
 
 
-def write_diveroffice_baro_mon(path: Path, location: str, serial: str, rows: list) -> None:
+def write_diveroffice_baro_mon(path: Path, location: str, serial: str, rows: list[LoggerRow]) -> None:
     Path(path).write_text(_mon(location, serial, rows, ["PRESSURE", "TEMPERATURE"]), encoding="utf-8")
 
 
-def write_levelogger_csv(path: Path, location: str, serial: str, rows: list) -> None:
+def write_levelogger_csv(path: Path, location: str, serial: str, rows: list[LoggerRow]) -> None:
     lines = [f"Serial_number: {serial}", f"Location: {location}", "LEVEL", "UNIT: cm", "TEMPERATURE",
              "Date;Time;ms;LEVEL;TEMPERATURE"]
     lines += [f"{dt:%Y-%m-%d};{dt:%H:%M:%S};0;{'' if h is None else h};{'' if t is None else t}" for dt, h, t in rows]
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def write_hobo_csv(path: Path, label: str, serial: str, rows: list, tz: str = "GMT+01:00") -> None:
+def write_hobo_csv(path: Path, label: str, serial: str, rows: list[LoggerRow], tz: str = "GMT+01:00") -> None:
     lines = ['"Plot Title: tutorial"',
              f'"#","Date Time, {tz}","Temp, °C (LGR S/N: {serial}, SEN S/N: {serial}, LBL: {label})"']
     for i, (dt, _head, temp) in enumerate(rows, 1):
@@ -58,7 +58,7 @@ _PROVDAT = ("Lablittera;Metodbeteckning;Parameter;Mätvärdetext;Mätvärdetal;M
             "Detektionsgräns;Mätosäkerhet;Mätvärdespår;Parameterbedömning;Kommentar;")
 
 
-def write_interlab4(path: Path, samples: list, results: list) -> None:
+def write_interlab4(path: Path, samples: list[dict], results: list[dict]) -> None:
     lines = ["#Interlab", "#Version=4.0", "#Tecken=UTF-16", "#Textavgränsare=Nej", "#Decimaltecken=,", "#Provadm", _PROVADM]
     for s in samples:
         lines.append(";".join([s["lablittera"], "Midvatten AB", "", "", "", "", "Tutorial", "Demo-Laboratoriet", "GV",
@@ -72,7 +72,7 @@ def write_interlab4(path: Path, samples: list, results: list) -> None:
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-16")
 
 
-def write_fieldlogger(path: Path, observations: list) -> None:
+def write_fieldlogger(path: Path, observations: list[dict]) -> None:
     lines = ["Location;Date;Time;Type;Value"]
     for o in observations:
         dt = o["date_time"]
@@ -86,7 +86,7 @@ RENAMES = {"obs_points_4326.csv": "obs_points.csv", "obs_lines_4326.csv": "obs_l
            "stratigraphy.csv": "stratigraphy.csv", "meteo.csv": "meteo.csv"}
 
 
-def _transform_wkt(wkt: str, transform: Callable[[float, float], tuple]) -> str:
+def _transform_wkt(wkt: str, transform: Callable[[float, float], tuple[float, float]]) -> str:
     kind, coords = wkt.split("(", 1)
     pairs = [c.split() for c in coords.rstrip(")").split(",")]
     moved = [transform(float(x), float(y)) for x, y in pairs]
@@ -100,10 +100,10 @@ def _quote_field(value: str, delimiter: str, force: bool) -> str:
     return '"' + value.replace('"', '""') + '"'
 
 
-def align_csvs(src_dir: Path, out_dir: Path, transform: Callable[[float, float], tuple]) -> dict:
+def align_csvs(src_dir: Path, out_dir: Path, transform: Callable[[float, float], tuple[float, float]]) -> dict[str, int]:
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    counts: dict = {}
+    counts: dict[str, int] = {}
     for src_name, dst_name in RENAMES.items():
         src = Path(src_dir) / src_name
         if not src.exists():
@@ -112,7 +112,10 @@ def align_csvs(src_dir: Path, out_dir: Path, transform: Callable[[float, float],
         delimiter = ";" if text[0].count(";") > text[0].count(",") else ","
         reader = list(csv.reader(text, delimiter=delimiter))
         header, body = reader[0], [r for r in reader[1:] if r]
-        quote_cols: set = set()
+        for n, row in enumerate(body, start=2):
+            if len(row) != len(header):
+                raise ValueError(f"{src_name}: row {n} has {len(row)} fields, header has {len(header)}")
+        quote_cols: set[int] = set()
         if dst_name == "obs_points.csv":
             ei, ni = header.index("east"), header.index("north")
             for row in body:

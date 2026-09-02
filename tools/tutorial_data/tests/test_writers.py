@@ -76,3 +76,20 @@ def test_align_csvs_transforms_and_renames(tmp_path):
     assert counts == {"obs_points.csv": 1, "obs_lines.csv": 1, "w_levels.csv": 1}
     assert (out / "obs_points.csv").read_text().splitlines()[1] == "OW1,n,150.0,600.0"
     assert (out / "obs_lines.csv").read_text().splitlines()[1].startswith('"LINESTRING (150.0 600.0, 160.0 610.0)";L1')
+
+
+def test_align_csvs_rejects_row_with_wrong_field_count(tmp_path):
+    src = tmp_path / "src"; src.mkdir()
+    (src / "w_levels_v110.csv").write_text("obsid,date_time,meas,comment\nOW1,2010-12-08 12:10\n")
+    out = tmp_path / "out"
+    with pytest.raises(ValueError):
+        w.align_csvs(src, out, transform=lambda lon, lat: (lon, lat))
+
+
+def test_hobo_am_and_midnight(tmp_path):
+    p = tmp_path / "PW1003.csv"
+    rows = [(datetime(2011, 3, 1, 0, 30), None, 3.0), (datetime(2011, 3, 1, 9, 15), None, 3.1)]
+    w.write_hobo_csv(p, "PW1003", "10998878", rows)
+    text = p.read_text(encoding="utf-8")
+    assert '"03/01/11 12:30:00 fm",3.0' in text
+    assert '"03/01/11 09:15:00 fm",3.1' in text
