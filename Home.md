@@ -1,65 +1,52 @@
-# Midvatten plugin for QGIS
+Midvatten turns QGIS into an interface for editing and viewing hydrogeological observational data — drillings, water levels, seismic data and more. Data lives in a spatially enabled SQLite database (SpatiaLite) or in a PostgreSQL database with the PostGIS extension. Midvatten 1.9.0 requires QGIS ≥ 3.40, including QGIS 4.x, and runs on both Qt5 and Qt6 builds.
 
-> **Note:** As of 2025-05-16 this is the official and maintained repository for the Midvatten plugin (forked from https://github.com/jkall/qgis-midvatten-plugin).
+![QGIS with the Midvatten menu and toolbar](images/1.9.0/home_main_window.png)
 
-The plugin is a toolset that makes [QGIS](http://www.qgis.org/) an interface for editing and viewing hydrogeological observational data (drillings, water levels, seismic data, etc.). Observational data is stored in a spatial-enabled [SQLite](http://www.sqlite.org/) database ([SpatiaLite](http://www.gaia-gis.it/gaia-sins/)) or in a PostgreSQL database with the PostGIS extension.
+![The Midvatten menu](images/1.9.0/home_midvatten_menu.png)
 
-Browse the [[usage guide|Getting-started]], or check [[installation instructions|Installation]].
+![Tutorial site](images/1.9.0/home_tutorial_map.png)
 
-Some of the available features:
-![Feature overview](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/feature_image.png)
+Start with [[Installation]], then [[Getting-started]]. The how-to pages below cover each part of the menu in detail.
 
----
+## Features by menu
 
-## Current release
+| Submenu | Actions |
+|---|---|
+| [[Import-data]] | Import data using general csv format · Import logger data (DiverOffice / Levelogger / Hobo) · Import w quality from lab data using interlab4 format · Import data using FieldLogger format |
+| [[Export-data]] | Export to a set of csv files · Export to another spatialite database · Export to FieldLogger or FieldForm format |
+| [[Edit-data]] | Calculate w level from manual measurements · Edit water level logger data · Calculate Aveflow from Accvol |
+| [[Plots]] | Time series plot · Scatter plot · Stratigraphy plot · Section plot · Custom plots · Piper diagram |
+| Reports | General drill report · Custom drill report · Water quality table · Compact water quality reports |
+| [[Database-management]] | Create a new Midvatten project database · Make selected PostgreSQL database into a Midvatten project database · Vacuum the database · Backup the database · Add non-essential data tables · Load default db-layers to qgis · Fix 100-row attribute-table cap (refresh SpatiaLite layer statistics) |
+| [[Utilities]] | Load data domain tables to qgis · Load data tables to qgis · Load stratigraphy symbology to qgis · Prepare 3D-data for Qgis2threejs plugin · Calculate database table row · List of values from selected features · Add obs_points/obs_lines view |
 
-### 1.9.0 — QGIS 3.40 and later
+## What's new in 1.9.0
 
-1.9.0 is a major release with significant new features, a refactored database schema, and support for QGIS 3.40–4.x and Qt6. Databases created with 1.x must be migrated once; see [Installation](Installation#upgrading-a-1x-database).
+- Runs on both Qt5 and Qt6 builds of QGIS, including QGIS 4.x.
+- New `w_logger_series` table: logger series metadata (source, instrument/serial, description, comment) now lives separately from `w_levels_logger` readings.
+- New `screen` table (with `diam_inner`/`diam_outer`) and `zz_screen_plots` style table, plus `tem_data` and `profile_images`.
+- `ON DELETE`/`UPDATE CASCADE` on obsid foreign keys, and unique indexes preventing duplicate readings per obsid and timestamp.
+- PostgreSQL/PostGIS now supports configurable database schemas.
+- A single, unified logger import dialog for DiverOffice, Levelogger and HOBO files.
+- LoggerEditor gained a duplicate-timestamp resolution workflow and a Series tab for `w_logger_series` metadata.
+- CSV import, import security and error reporting were hardened throughout.
 
-Key additions in 1.9.0:
-- **Unified logger import** — DiverOffice, Levelogger, and HOBO files are imported through a single dialog. Instrument serial numbers are recorded automatically.
-- **Logger series metadata** — New `w_logger_series` table separates logger metadata from time series data.
-- **Well screen data** — New `screen` and `zz_screen_plots` tables; screen overlay in Section Plot.
-- **LoggerEditor** — Reference subplot panel, multicursor crosshair, and cartesian-product filter for reference series.
-- **Interlab4 import** — Bulk observation ID assignment; destination toggle between `w_qual_lab` and `s_qual_lab`.
-- **PostGIS schema support** — Configurable database schema for PostgreSQL deployments.
-- **Qt6 / QGIS 4.x** — Full support alongside Qt5 / QGIS 3.40+.
-
-See the full [[release announcements|Release-notes]] for the complete changelog.
-
----
+| QGIS | Plugin |
+|---|---|
+| ≥ 3.40, including 4.x (Qt5 or Qt6) | **1.9.0** (this wiki) |
+| ≥ 3.34 | 1.8.1 |
+| ≥ 3.22 | 1.7.0 |
+| ≥ 3.16 | 1.6.10 |
+| ≥ 3.4.5 | ≤ 1.6.9 |
 
 ## Get help
 
-The best place for questions is [GIS StackExchange](http://gis.stackexchange.com/search?q=midvatten).
+Ask on [GIS StackExchange](http://gis.stackexchange.com/search?q=midvatten), or report a bug with screenshots and a description on the [issue tracker](https://github.com/henrikspa/qgis-midvatten-plugin/issues?state=open). Also see the [[FAQ]].
 
-Found a bug? Report it with screenshots and a description at the [issue tracker](https://github.com/henrikspa/qgis-midvatten-plugin/issues?state=open).
+## Licence
 
-For QGIS or QGIS2threejs issues, use the [QGIS issue tracker](https://github.com/qgis/QGIS/issues) or the [QGIS2threejs tracker](https://github.com/minorua/Qgis2threejs/issues).
-
----
-
-## Licensing
-
-Midvatten plugin is developed at [Midvatten AB](http://www.midvatten.se/?page=foretaget&lang=en) as an in-house toolset for hydrogeological observational data management. It is released under the [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) license.
-
-## Development
-
-The plugin is maintained to fulfill our own project needs. A [development guide](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Development-guide) is available for contributors. Contributions are welcome — feel free to fork, fix bugs, and add features.
-
-If you need a specific feature or bug fix, contact us to discuss possibilities and costs.
-
----
+Midvatten is released under the [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) license.
 
 ## Users on older versions
 
-If you are running Midvatten plugin v1.x, see the [v1.x Legacy Documentation](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/Legacy-Documentation) for the archived wiki pages.
-
-| QGIS version | Plugin version |
-|---|---|
-| QGIS ≥ 3.40 (Qt5 or Qt6, incl. QGIS 4.x) | **1.9.0** (this wiki) |
-| QGIS ≥ 3.34 | v1.8.1 |
-| QGIS ≥ 3.22 | v1.7.0 |
-| QGIS ≥ 3.16 | v1.6.10 |
-| QGIS ≥ 3.4.5 | v1.6.9 and earlier |
+If you run Midvatten 1.x or earlier, see [[Legacy-documentation]] for the archived wiki pages.
