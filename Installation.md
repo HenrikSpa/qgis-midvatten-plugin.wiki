@@ -5,7 +5,7 @@
 | Requirement | Notes |
 |---|---|
 | QGIS | ≥ 3.40, including QGIS 4.x, on Qt5 or Qt6 builds |
-| Python packages | `numpy`, `pandas`, `matplotlib` — installed automatically by the `qpip` plugin dependency the first time you start Midvatten. A qpip dialog appears asking to install them; click **Install** once, and it will not ask again. |
+| Python packages | `numpy`, `pandas`, `matplotlib` — installed automatically by the `qpip` plugin dependency the first time you start Midvatten. A qpip dialog appears asking to install them; leave the preselected **Install `<package>`** actions and press **OK** once, and it will not ask again — see [Python packages and the qpip helper](Installation#python-packages-and-the-qpip-helper). |
 | `psycopg2` | Only needed if you connect to PostgreSQL/PostGIS databases. Midvatten runs with SpatiaLite-only databases without it. |
 
 ## Python packages and the qpip helper
@@ -40,7 +40,7 @@ Add `psycopg2` to any of these only if you connect to PostgreSQL/PostGIS.
 
 1. In QGIS, open **Plugins ▸ Manage and Install Plugins…**
 2. Search for **Midvatten** and click **Install Plugin**.
-3. On first start, a `qpip` dialog offers to install `numpy`, `pandas` and `matplotlib` — click **Install**.
+3. On first start, a `qpip` dialog offers to install `numpy`, `pandas` and `matplotlib` — leave the preselected actions and press **OK**. See [Python packages and the qpip helper](Installation#python-packages-and-the-qpip-helper).
 
 ## Install from zip
 
