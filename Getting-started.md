@@ -12,7 +12,7 @@ Open the Midvatten Settings dock with **F6**, or **Midvatten → Midvatten Setti
 
 ## 2. Create the tutorial database
 
-**Midvatten → Database Management → Create a new Midvatten project database**
+**Midvatten → Database management → Create a new Midvatten project database**
 
 ![Create a new Midvatten project database](images/1.9.0/getting_started_new_db_dialog.png)
 
@@ -28,7 +28,7 @@ The dialog defaults to locale `en_US` and EPSG `4326`. For this tutorial:
 
 ## 3. Load the default layers
 
-**Midvatten → Database Management → Load default db-layers to qgis**
+**Midvatten → Database management → Load default db-layers to qgis**
 
 ![Layers panel after Load default db-layers](images/1.9.0/getting_started_layers_panel.png)
 
@@ -40,7 +40,7 @@ This adds a `Midvatten_OBS_DB` group to the Layers panel with the plugin's defau
 
 ## 4. Import the observation points, lines, stratigraphy and water levels
 
-Use **Midvatten → Import data → Import data using general csv format** four times, once per file (full reference: [[Import-data]]):
+Use **Midvatten → Import data to database → Import data using general csv format** four times, once per file (full reference: [[Import-data]]):
 
 1. `csv/obs_points.csv` → table `obs_points`
 2. `csv/obs_lines.csv` → table `obs_lines` (this file is semicolon-separated and has a `geometry` column holding WKT `LINESTRING` text; map it to the `geometry` column like any other column)
@@ -51,7 +51,9 @@ For each file: **Load data from file**, pick the CSV, map each source column to 
 
 **You should see:** points appear on the map for every `obsid` in `obs_points.csv` (the map zooms to them if the project CRS matches EPSG 3006), the `vlf02` and other survey lines from `obs_lines.csv`, and populated attribute tables for `obs_points`, `obs_lines`, `stratigraphy` and `w_levels`.
 
-## 5. Look at an observation point's form
+## 5. Import screens and look at an observation point's form
+
+Import `csv/screen.csv` into the `screen` table, the same way as part 4: **Midvatten → Import data to database → Import data using general csv format**.
 
 Open the attribute form for `PW1001` (a drilled piezometer — click it on the map, or open the `obs_points` attribute table and open the form for that row).
 
@@ -61,13 +63,13 @@ Switch to the **Screens** relation tab.
 
 ![Screens tab in the obs_points form](images/1.9.0/getting_started_obs_points_form_screens.png)
 
-The Screens tab lists the well-screen intervals recorded for this piezometer, from the `screen` table (see [[Database-tables]]). Screen data is not part of the general CSV files used in part 4, so in the database you just built this tab is still empty for every point; the screenshot above shows what it looks like once screen intervals have been entered — either by hand in this same tab, or already present if you use the ready-made database (see the box at the end of this page). `OW100`, a dug well, never has screen rows even in the ready-made database — only piezometers do.
+The Screens tab lists the well-screen intervals recorded for this piezometer, from the `screen` table (see [[Database-tables]]) — now populated by the CSV you just imported. `OW100`, a dug well, has no screen rows — only piezometers such as `PW1001` do.
 
-**You should see:** the `obs_points` form for `PW1001` with a **Screens** tab alongside the other relation tabs.
+**You should see:** the `obs_points` form for `PW1001` with a **Screens** tab listing one screen interval, alongside the other relation tabs.
 
 ## 6. Import logger data
 
-**Midvatten → Import data → Import logger data (DiverOffice / Levelogger / Hobo)**
+**Midvatten → Import data to database → Import logger data (DiverOffice / Levelogger / Hobo)**
 
 Import `logger/OW100_diveroffice.MON`, format **DiverOffice**, for obsid `OW100`. See [[Import-data]] for the full dialog reference.
 
@@ -75,7 +77,7 @@ Import `logger/OW100_diveroffice.MON`, format **DiverOffice**, for obsid `OW100`
 
 ## 7. Calculate water level from logger data
 
-**Midvatten → Edit data → Calculate w level from manual measurements**
+**Midvatten → Edit data in database → Calculate w level from manual measurements**
 
 With the `obs_points` layer active and `OW100` selected, run this tool to turn the logger series plus your manual `w_levels` readings for `OW100` into calculated water levels. Details: [[Edit-data]].
 

@@ -170,7 +170,7 @@ def add_seismic_lines(dbpath: Path) -> int:
     return len(rows)
 
 
-def add_screens(dbpath: Path) -> int:
+def add_screens(dbpath: Path, out: Path) -> int:
     conn = sqlite3.connect(dbpath)
     wells = conn.execute("SELECT obsid, length FROM obs_points WHERE length > 3 ORDER BY obsid").fetchall()
     rows = []
@@ -178,6 +178,14 @@ def add_screens(dbpath: Path) -> int:
         rows.append((obsid, 1, round(length - 2.0, 2), round(length, 2), 0.05, 0.06, SCREEN_CODES[i % 4], f"{SCREEN_CODES[i % 4]} screen"))
     conn.executemany("INSERT INTO screen (obsid, screenid, depthtop, depthbot, diam_inner, diam_outer, screenshort, screen) VALUES (?,?,?,?,?,?,?,?)", rows)
     conn.commit(); conn.close()
+    # Also write the same rows as csv/screen.csv so the tutorial can import
+    # screen data through the general CSV import, not just via this script.
+    header = ["obsid", "screenid", "depthtop", "depthbot", "diam_inner", "diam_outer", "screenshort", "screen"]
+    (out / "csv").mkdir(parents=True, exist_ok=True)
+    with (out / "csv/screen.csv").open("w", encoding="utf-8", newline="") as fh:
+        fh.write(",".join(header) + "\n")
+        for r in rows:
+            fh.write(",".join(str(x) for x in r) + "\n")
     return len(rows)
 
 
@@ -306,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
     calculated = calculate_w_levels(dbpath)
     series = split_logger(ns.src / "w_levels_logger.csv")
     add_logger_series(dbpath, series)
-    imported["screen"] = add_screens(dbpath)
+    imported["screen"] = add_screens(dbpath, out)
     add_tem_and_image(dbpath, out)
     add_dem(dbpath, out)
     write_native_files(out, series, csv_rows)
