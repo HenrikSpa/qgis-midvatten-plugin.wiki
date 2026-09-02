@@ -156,7 +156,7 @@ caption = "Calculate average flow from accumulated volume"
 [plots_tsplot]
 scene = "plots"
 pages = ["Plots"]
-caption = "Time series plot of w_levels.level_masl for two selected wells"
+caption = "Time series plot of w_levels.level_masl for three selected wells"
 
 [plots_xyplot]
 scene = "plots"
@@ -221,7 +221,7 @@ caption = "Compact water quality report settings"
 [reports_compact_wqual_output]
 scene = "reports"
 pages = ["Reports"]
-caption = "Compact water quality report output"
+caption = "Compact water quality report output for Pz0917"
 
 [db_new_postgis_dialog]
 scene = "db_utils"

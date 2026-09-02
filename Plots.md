@@ -29,7 +29,7 @@ The tool reads the `obsid` column of the *active layer* and then queries the cho
 3. Select the points you want. With the tutorial data, select `Pz0903`, `Pz0915` and `Pz0916` — three piezometers whose levels sit in the same range, so all three curves stay readable.
 4. **Midvatten ▸ Plots ▸ Time series plot**, or the toolbar button.
 
-![Time series plot of w_levels.level_masl for two selected wells](images/1.9.0/plots_tsplot.png)
+![Time series plot of w_levels.level_masl for three selected wells](images/1.9.0/plots_tsplot.png)
 
 The window is an ordinary matplotlib figure: the navigation toolbar zooms, pans and saves to file, and the legend can be dragged out of the way.
 

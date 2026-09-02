@@ -169,7 +169,7 @@ The window is titled **Compact water quality report**. Its settings are stored w
 4. Set the **Aggregation**, **Table layout**, **Date_time layout** and sorting to taste.
 5. Click **Ok**. The report opens in your web browser.
 
-![Compact water quality report output](images/1.9.0/reports_compact_wqual_output.png)
+![Compact water quality report output for Pz0917](images/1.9.0/reports_compact_wqual_output.png)
 
 That figure shows the beginning of a report for `Pz0917` alone: three header rows (`obsid`, `date_time`, `report`), ten data columns per table, and the parameters down the left-hand side. The next block of ten columns follows as the next table.
 
