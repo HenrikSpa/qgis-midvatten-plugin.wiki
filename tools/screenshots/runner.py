@@ -16,6 +16,7 @@ from pathlib import Path
 
 import qgis.utils
 from qgis.core import QgsApplication, QgsProject
+from qgis.PyQt import sip
 from qgis.PyQt.QtCore import QEventLoop, QTimer
 from qgis.PyQt.QtWidgets import QApplication, QDialog, QWidget
 
@@ -58,14 +59,24 @@ class Context:
     # --- plugin actions -------------------------------------------------
     def open_action(self, action_id: str) -> QWidget:
         spec = next(s for s in self.plugin._actions_manifest if s.id == action_id)
-        before = {id(w) for w in QApplication.topLevelWidgets()}
+        # id() keys a fresh, short-lived PyQt wrapper object returned by
+        # topLevelWidgets() on each call -- once that wrapper is garbage
+        # collected its address is routinely reused for the *next* call's
+        # wrappers, so a plain `id(w) not in before` set-membership check is
+        # unreliable and can spuriously report a genuinely new, visible
+        # top-level widget as "not new" (observed with non-persistent tools
+        # such as LoggerImport/Interlab4Import/FieldloggerImport). Key on
+        # the underlying C++ object's address via sip.unwrapinstance
+        # instead, which is stable across wrapper re-creation.
+        before = {sip.unwrapinstance(w) for w in QApplication.topLevelWidgets()}
         self.plugin._dispatch(spec)
         self.wait(1500)
         tool = self.plugin._open_tools.get(action_id)
         if tool is not None and isinstance(tool, QWidget):
             return tool
         new = [w for w in QApplication.topLevelWidgets()
-               if id(w) not in before and w.isVisible() and w is not self.iface.mainWindow()]
+               if sip.unwrapinstance(w) not in before and w.isVisible()
+               and w is not self.iface.mainWindow()]
         if not new:
             raise RuntimeError(f"action {action_id} opened no visible window")
         return max(new, key=lambda w: w.width() * w.height())

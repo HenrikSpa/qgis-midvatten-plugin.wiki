@@ -47,3 +47,48 @@ caption = "Screens tab in the obs_points form"
 scene = "forms"
 pages = ["Home"]
 caption = "Tutorial site"
+
+[import_csv_load_file]
+scene = "import_csv"
+pages = ["Import-data"]
+caption = "Load data from file dialog"
+
+[import_csv_dialog]
+scene = "import_csv"
+pages = ["Import-data"]
+caption = "Csv import dialog"
+
+[import_csv_logger_series_block]
+scene = "import_csv"
+pages = ["Import-data"]
+caption = "Logger series metadata block for w_levels_logger"
+
+[import_logger_dialog]
+scene = "import_logger"
+pages = ["Import-data"]
+caption = "Logger import dialog"
+
+[import_logger_format_dropdown]
+scene = "import_logger"
+pages = ["Import-data"]
+caption = "Logger format dropdown"
+
+[import_logger_progress]
+scene = "import_logger"
+pages = ["Import-data"]
+caption = "Logger import progress dialog"
+
+[import_interlab4_dialog]
+scene = "import_interlab4"
+pages = ["Import-data"]
+caption = "Interlab4 import dialog"
+
+[import_interlab4_assign_obsids]
+scene = "import_interlab4"
+pages = ["Import-data"]
+caption = "Assign obsids dialog"
+
+[import_fieldlogger_dialog]
+scene = "import_fieldlogger"
+pages = ["Import-data"]
+caption = "Fieldlogger import dialog"
