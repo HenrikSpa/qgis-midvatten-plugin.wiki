@@ -12,3 +12,38 @@ caption = "The Midvatten menu"
 scene = "make_project"
 pages = ["Getting-started"]
 caption = "Layers panel after Load default db-layers"
+
+[settings_dock_db]
+scene = "settings"
+pages = ["Settings"]
+caption = "Settings dock, DB tab"
+
+[settings_dock_tsplot]
+scene = "settings"
+pages = ["Settings"]
+caption = "Settings dock, TSplot tab"
+
+[settings_dock_piper]
+scene = "settings"
+pages = ["Settings"]
+caption = "Settings dock, Piper tab"
+
+[getting_started_new_db_dialog]
+scene = "create_db"
+pages = ["Getting-started"]
+caption = "Create a new Midvatten project database"
+
+[getting_started_obs_points_form]
+scene = "forms"
+pages = ["Getting-started"]
+caption = "obs_points attribute form"
+
+[getting_started_obs_points_form_screens]
+scene = "forms"
+pages = ["Getting-started"]
+caption = "Screens tab in the obs_points form"
+
+[home_tutorial_map]
+scene = "forms"
+pages = ["Home"]
+caption = "Tutorial site"
