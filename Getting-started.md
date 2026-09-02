@@ -95,7 +95,7 @@ Full reference for every plot type: [[Plots]].
 
 ## 9. First report
 
-Select `Pz0917` and run **Midvatten → Reports → General drill report**. The report opens in your web browser and lists the point's stratigraphy log and water level readings, drawing on the data you imported in parts 4 and 7.
+Select `Pz0917` and run **Midvatten → [[Reports]] → General drill report**. The report opens in your web browser and lists the point's stratigraphy log and water level readings, drawing on the data you imported in parts 4 and 7.
 
 **You should see:** an HTML drill report for `Pz0917` open in your default web browser.
 
@@ -105,6 +105,7 @@ Select `Pz0917` and run **Midvatten → Reports → General drill report**. The 
 - [[Export-data]] — get data back out as CSV, another SpatiaLite database, or FieldLogger/FieldForm.
 - [[Edit-data]] — the LoggerEditor and Calculate Aveflow tools.
 - [[Plots]] — scatter plots, Piper diagrams, and section plot overlays (TEM data, profile images).
+- [[Reports]] — drill reports and water quality tables, in HTML.
 - [[Database-management]] — PostGIS databases, backups, vacuuming.
 - [[Settings]] — every setting used above, in full.
 
