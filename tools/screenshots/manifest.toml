@@ -222,3 +222,33 @@ caption = "Compact water quality report settings"
 scene = "reports"
 pages = ["Reports"]
 caption = "Compact water quality report output"
+
+[db_new_postgis_dialog]
+scene = "db_utils"
+pages = ["Database-management"]
+caption = "Create a new PostGIS Midvatten database"
+
+[db_backup_message]
+scene = "db_utils"
+pages = ["Database-management"]
+caption = "Message bar confirming the database backup was written"
+
+[utils_strat_symbology_dialog]
+scene = "db_utils"
+pages = ["Utilities"]
+caption = "Stratigraphy symbology dialog"
+
+[utils_list_of_values]
+scene = "db_utils"
+pages = ["Utilities"]
+caption = "List of values from selected features dialog"
+
+[utils_data_domain_layers]
+scene = "db_utils"
+pages = ["Utilities"]
+caption = "Layers panel after loading data domain tables"
+
+[utils_data_tables_layers]
+scene = "db_utils"
+pages = ["Utilities"]
+caption = "Layers panel after loading data tables"
