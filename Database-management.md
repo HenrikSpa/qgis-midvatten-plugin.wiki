@@ -65,7 +65,7 @@ Every example below uses the [[tutorial dataset|tutorial_data/README]]; the tabl
 
 Same four controls as [Create a new Midvatten project database](#create-a-new-midvatten-project-database) — Locale, EPSG code, Logger timezone (w_levels_logger), Levels timezone (w_levels) — there is no path field, since the target is the PostgreSQL connection and schema already chosen in the Settings dock.
 
-**Notes and messages.** Without `psycopg2` installed, PostgreSQL support is unavailable and the Settings dock reports it. If no PostgreSQL connection is currently selected the tool does not run and the Settings dock is where you fix it — *"Database setting was empty. Check DB tab in Midvatten settings."* If the selected connection is not a PostgreSQL one, creation stops with *"Database type postgis not selected, check Midvatten settings!"*
+**Notes and messages.** Without `psycopg2` available, PostgreSQL support is unavailable and the Settings dock reports it (it is included in official QGIS installers). If no PostgreSQL connection is currently selected the tool does not run and the Settings dock is where you fix it — *"Database setting was empty. Check DB tab in Midvatten settings."* If the selected connection is not a PostgreSQL one, creation stops with *"Database type postgis not selected, check Midvatten settings!"*
 
 > **Changed in 1.9.0:** PostgreSQL/PostGIS databases now support configurable schemas — pick any schema in the Settings dock's **Schema** combo, not just `public`, so several Midvatten projects can share one PostgreSQL server without table-name conflicts.
 

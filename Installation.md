@@ -6,17 +6,17 @@
 |---|---|
 | QGIS | ≥ 3.40, including QGIS 4.x, on Qt5 or Qt6 builds |
 | Python packages | `numpy`, `pandas`, `matplotlib` — installed automatically by the `qpip` plugin dependency the first time you start Midvatten. A qpip dialog appears asking to install them; leave the preselected **Install `<package>`** actions and press **OK** once, and it will not ask again — see [Python packages and the qpip helper](Installation#python-packages-and-the-qpip-helper). |
-| `psycopg2` | Only needed if you connect to PostgreSQL/PostGIS databases. Midvatten runs with SpatiaLite-only databases without it. |
+| `psycopg2` | Used for PostgreSQL/PostGIS connections; already included in the official QGIS installers (OSGeo4W, macOS bundle, Linux distribution packages), so there is nothing to install. Midvatten runs with SpatiaLite-only databases without it. |
 
 ## Python packages and the qpip helper
 
 ### Why Midvatten needs qpip
 
-Midvatten imports `numpy`, `pandas` and `matplotlib`, and its `requirements.txt` also lists `psycopg2` for PostgreSQL/PostGIS support. QGIS does not ship these by default. Midvatten's `metadata.txt` declares `plugin_dependencies=qpip`, so the QGIS Plugin Manager offers to install the separate `qpip` plugin ("PIP dependencies manager for QGIS plugins") alongside Midvatten. qpip does not install QGIS itself, does not need administrator rights and does not touch your system Python — it only manages packages inside the QGIS profile. If you decline it, Midvatten cannot import pandas/matplotlib on an installation that lacks them and fails to load.
+Midvatten imports `numpy`, `pandas` and `matplotlib`, listed in its `requirements.txt`. QGIS does not ship these by default. Midvatten's `metadata.txt` declares `plugin_dependencies=qpip`, so the QGIS Plugin Manager offers to install the separate `qpip` plugin ("PIP dependencies manager for QGIS plugins") alongside Midvatten. qpip does not install QGIS itself, does not need administrator rights and does not touch your system Python — it only manages packages inside the QGIS profile. If you decline it, Midvatten cannot import pandas/matplotlib on an installation that lacks them and fails to load.
 
 ### What happens on first start
 
-On QGIS startup, and whenever a plugin is installed, qpip compares each active plugin's `requirements.txt` against the packages already importable. If something is missing, its **QPIP - Python dependency manager** dialog opens, listing one row per package with an action drop-down offering **Install `<package>`** (preselected for missing packages) or **Do nothing**, plus **Ignore all** and **Default actions** buttons and two checkboxes, **Run QPIP on startup** and **Run QPIP on plugin activation**. Leave the defaults and press **OK** to install `numpy`, `pandas` and `matplotlib`. If you only use SpatiaLite databases, set the `psycopg2` row's drop-down to **Do nothing** before pressing **OK**, instead of installing it.
+On QGIS startup, and whenever a plugin is installed, qpip compares each active plugin's `requirements.txt` against the packages already importable. If something is missing, its **QPIP - Python dependency manager** dialog opens, listing one row per package with an action drop-down offering **Install `<package>`** (preselected for missing packages) or **Do nothing**, plus **Ignore all** and **Default actions** buttons and two checkboxes, **Run QPIP on startup** and **Run QPIP on plugin activation**. Leave the defaults and press **OK** to install `numpy`, `pandas` and `matplotlib`. If your copy of the plugin still lists `psycopg2` in the qpip dialog, set that row to **Do nothing** — QGIS already provides it.
 
 ### Where the packages are installed
 
@@ -34,7 +34,7 @@ If you would rather not use qpip, install the same packages with the Python QGIS
 - **Debian/Ubuntu**: `apt install python3-numpy python3-pandas python3-matplotlib`.
 - **macOS (QGIS.app)**: `/Applications/QGIS.app/Contents/MacOS/bin/python3 -m pip install numpy pandas matplotlib`.
 
-Add psycopg2 to any of these only if you connect to PostgreSQL/PostGIS. On Linux use `pip install psycopg2-binary`, not `pip install psycopg2` — the `-binary` package ships prebuilt wheels and so needs no compiler or PostgreSQL development headers. On Windows, skip pip entirely: the OSGeo4W installer provides psycopg2 as a package you can select there.
+psycopg2 is part of QGIS itself; if a custom QGIS build lacks it, install it with the platform's package manager (`python3-psycopg2` on Debian/Ubuntu, `python3-psycopg2` in the OSGeo4W installer).
 
 ## Install from the plugin repository
 

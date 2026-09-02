@@ -14,7 +14,7 @@ The **Identify and change UTC offset** control on the DiverOffice / DiverOffice 
 
 ### I get "PostgreSQL support requires the python package psycopg2 …"
 
-Only PostgreSQL/PostGIS connections need `psycopg2`; SpatiaLite-only use does not. On Linux, run `pip install psycopg2-binary` rather than `pip install psycopg2`: the `-binary` package ships prebuilt wheels and so needs no compiler or PostgreSQL development headers. On Windows, do not use pip at all — the OSGeo4W installer provides psycopg2 as a package you can select there. Restart QGIS afterwards.
+This message appears only when QGIS's own Python cannot import `psycopg2`. Official QGIS installers (OSGeo4W on Windows, the macOS bundle, and Linux distribution packages) always include it, so the usual causes are a custom or minimal QGIS build, or a broken profile. Fix it by installing `python3-psycopg2` with the platform's package manager — not with `pip` — for example `apt install python3-psycopg2` on Debian/Ubuntu, or by re-running the OSGeo4W installer and selecting the `python3-psycopg2` package on Windows. Restart QGIS afterwards.
 
 ### The qpip dialog appears on first start
 
