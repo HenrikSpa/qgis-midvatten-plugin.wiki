@@ -83,7 +83,7 @@ def cmd_pack(ns: argparse.Namespace) -> int:
     if missing:
         print(f"build incomplete, missing {missing}; run build.py and the make_project scene first", file=sys.stderr)
         return 1
-    subprocess.run(["zip", "-rq", str(target), *ZIP_MEMBERS], cwd=build, check=True)
+    subprocess.run(["zip", "-rq", str(target), *ZIP_MEMBERS, "-x", "*.aux.xml"], cwd=build, check=True)
     print(target, target.stat().st_size // 1024, "KB")
     return 0
 

@@ -1,6 +1,5 @@
 """Loads default layers into a fresh project, adds the DEM, saves the tutorial .qgz."""
 from qgis.core import QgsProject, QgsRasterLayer
-from qgis.PyQt.QtWidgets import QDockWidget
 from midvatten.tools.loadlayers import LoadLayers
 
 FIGURES = ["getting_started_layers_panel"]
