@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import os
 import sys
 import tomllib
 import traceback
@@ -247,6 +248,7 @@ def main() -> None:
         traceback.print_exc()
     RESULT_FILE.write_text(json.dumps(results, indent=2))
     QTimer.singleShot(500, QgsApplication.instance().quit)
+    QTimer.singleShot(5000, lambda: os._exit(0))
 
 
 QTimer.singleShot(3000, main)
