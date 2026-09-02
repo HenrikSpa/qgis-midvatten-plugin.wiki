@@ -11,6 +11,18 @@ def make_wiki(tmp_path: Path, files: dict[str, str]) -> Path:
     return tmp_path
 
 
+def test_find_pages_skips_hidden_dirs(tmp_path):
+    root = make_wiki(tmp_path, {
+        "Home.md": "ok",
+        ".hidden/x.md": "not a page",
+        ".superpowers/sdd/task-brief.md": "not a page",
+    })
+    pages = cw.find_pages(root)
+    assert (root / "Home.md") in pages
+    assert not any(".hidden" in p.parts for p in pages)
+    assert not any(".superpowers" in p.parts for p in pages)
+
+
 def test_links_reports_missing_page_and_image(tmp_path):
     root = make_wiki(tmp_path, {
         "Home.md": "See [[Import-data]] and [[Nope]] ![x](images/1.9.0/a.png) ![y](images/1.9.0/missing.png)",

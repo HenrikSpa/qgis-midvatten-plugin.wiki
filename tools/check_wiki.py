@@ -23,7 +23,10 @@ MDLINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
 
 
 def find_pages(root: Path) -> list[Path]:
-    return sorted(p for p in root.rglob("*.md") if ".git" not in p.parts)
+    return sorted(
+        p for p in root.rglob("*.md")
+        if not any(part.startswith(".") for part in p.relative_to(root).parts)
+    )
 
 
 def _is_exempt(page: Path) -> bool:
