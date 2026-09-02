@@ -61,3 +61,8 @@ def scene(ctx):
     tab_widget.setCurrentIndex(TAB_INDEX["piper"])
     ctx.wait(300)
     ctx.grab(dock, "settings_dock_piper")
+
+    # close_tools() only closes top-level windows, so this docked widget
+    # would otherwise stay open (and visible) for later scenes. Hide it
+    # explicitly once this scene's figures are captured.
+    dock.hide()

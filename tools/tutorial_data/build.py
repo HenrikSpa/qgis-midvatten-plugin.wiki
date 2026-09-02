@@ -56,7 +56,7 @@ def create_db(dbpath: Path) -> str:
     with mock.patch("qgis.utils.iface", iface):
         db = NewDb()
         db.create_new_spatialite_db(db._read_version(), user_select_crs="n", epsg_code=str(EPSG), delete_srids=True,
-                                    w_levels_logger_timezone="", w_levels_timezone="", locale="sv_SE", dbpath=str(dbpath))
+                                    w_levels_logger_timezone="", w_levels_timezone="", locale="en_US", dbpath=str(dbpath))
     return json.dumps({"spatialite": {"dbpath": str(dbpath)}})
 
 
