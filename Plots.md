@@ -1,394 +1,414 @@
-# 5. Plots and reports
+Midvatten has six plotting tools, all under **Midvatten ▸ Plots** and all on the toolbar. They read the database and draw with matplotlib; none of them writes anything back.
 
-**Midvatten → View plot / View report**
+| You want to | Use |
+|---|---|
+| Plot one column of one table against time for the selected observation points | [Time series plot](#time-series-plot) |
+| Plot up to three y-columns against an x-column, for example seismic ground and bedrock along a line | [Scatter plot](#scatter-plot) |
+| Look at borehole logs side by side, coloured by geology or by capacity | [Stratigraphy plot](#stratigraphy-plot) |
+| Draw a geological cross section along a line, with water levels, terrain, well screens, TEM resistivity and profile images | [Section plot](#section-plot) |
+| Build your own chart from any table and column, with filters, styles and templates | [Custom plots](#custom-plots) |
+| Classify water types from major ion chemistry | [Piper diagram](#piper-diagram) |
+
+Every example below uses the [[tutorial dataset|tutorial_data/README]]. The colours and patterns the stratigraphy and section plots draw come from the data domain tables `zz_stratigraphy_plots`, `zz_capacity_plots` and `zz_screen_plots` — see [[Data-domains]].
+
+Reports (drill reports and water quality tables) live on their own page: [[Reports]].
 
 ---
 
-## Plot stratigraphy
+### Time series plot
+*Menu:* Midvatten ▸ Plots ▸ Time series plot · *Toolbar:* yes · *Requires:* a database selected in Settings, and a feature selection in the active layer
 
-1. Select the layer obs_p_w_strat (or layer obs_points if you know which observation points that have stratigraphy data)
-2. Select the observation points you want to be plotted
-3. Choose Midvatten - View plots - Plot Stratigraphy (or click the button on the toolbar)
+**What it does.** Plots one column of one table against `date_time`, one line per selected observation point. Which table and which column is a setting, not a question the tool asks — you choose them once on the **TSplot** tab of the [[Settings]] dock and every plot after that uses them. The plot window title is the table name and the y-axis label is the column name.
 
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/stratigraphy_plots.png)
+The tool reads the `obsid` column of the *active layer* and then queries the chosen table for those obsids, so any layer with an `obsid` column works: `obs_points`, one of the `obs_p_w_*` views, or a filtered layer of your own.
 
-4. In the result dialog, the user may choose to plot color depending on geology or well capacity ("hydro"). If the values in the stratigraphy table fields "geoshort" and "capacity" are corresponding to the values found in the data domains zz_strat and zz_capacity (described on the page [[data domains/dictionaries|Data-domains]]) then the plotting colors and fill patterns will be as shown in the figure above. The user may also select wether to plot geologic description, comments or no text at all.
-5. The colors and patterns in the plot can be changed by updating the fields "color_qt" and "brush_qt" in the data domain tables "zz_strat" and "zz_capacity".*
-6. You may also use additional codes for geology and well capacity to represent your local geological conditions. Simply put abbreviations and codes into fields "geoshort" and "hydro" in the stratigraphy table. Then update the data domain tables "zz_strat" and "zz_capacity" correspondingly (fields "geoshort"("strat") and "hydro").*
+**Steps**
 
-_*[Here](Utilities#load-data-domains-tables-into-qgis) is description of how to load these data domain tables to QGIS and [[here|Data-domains]] is a description of how they are related to the stratigraphy plot._
+1. Open the [[Settings]] dock, go to the **TSplot** tab and pick **Table:** and **Column:** — for example `w_levels` and `level_masl`, or `w_levels_logger` and `level_masl`, or `w_qual_field` and `reading_num`.
+2. Make the layer holding the observation points active in the Layers panel.
+3. Select the points you want. With the tutorial data, select `Pz0903`, `Pz0915` and `Pz0916` — three piezometers whose levels sit in the same range, so all three curves stay readable.
+4. **Midvatten ▸ Plots ▸ Time series plot**, or the toolbar button.
 
-## Plot time series of water levels, pH, pumping flow rates etc.
+![Time series plot of w_levels.level_masl for two selected wells](images/1.9.0/plots_tsplot.png)
 
-1. Select the table and column for time series plot: Midvatten - Midvatten Settings:
-    1. eg Time Series - Table = w_levels, Column = levels_masl, Dot Markers on line
+The window is an ordinary matplotlib figure: the navigation toolbar zooms, pans and saves to file, and the legend can be dragged out of the way.
 
-    ![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/time_series_settings_v1_1.png)
+**Options**
 
-    2. or Time Series - Table = w_qual_lab_ph, Column = reading_num
-    3. or Time Series - Table = w_levels_logger, Column = level_masl
-    4. or Time Series - Table = w_flow, Column = reading **   
-2. Select the layer corresponding to the time series, such obs_p_w_lvl, obs_p_w_qual_lab, obs_p_w_flow (not by default) *
-3. Choose observation points corresponding to the time series you want to be plotted 
-4. Choose Midvatten - View plot - Time Series Plot (or click the button on the toolbar)  
+All of these live on the **TSplot** tab of the [[Settings]] dock.
 
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/timeseriesplot.png)
+| Control | Meaning | Default |
+|---|---|---|
+| **Table:** | The table to read. The label beside it shows the table status | `w_levels` |
+| **Column:** | The column plotted on the y-axis. The list is filled from the chosen table | `level_masl` |
+| **Dot markers on line** | Draw a circle marker at every reading in addition to the line | unchecked |
+| **Step-plot** | Draw the series as steps (`steps-pre`) instead of straight lines between readings. Use it for values that hold until the next reading, such as pumping rates | unchecked |
 
-_* You can also select the layer obs_points and yourself keep track of which objects that have time series data_
-_** Depending on the number of flow meters used and the types of readings taken, it may be necessary to create subsets of this table. _
+**Notes and messages.**
 
-## Plot data from seismic investigation or vlf measurements in a xy scatter plot 
+- Selection is checked before the tool starts. With nothing selected the message bar says *"Error, select at least one object in the qgis layer!"* and *"Error, you have to select some features!"*; if the active layer has no `obsid` field, *"Select a layer that has a 'obsid' field first."*; with no layer active at all, *"Error, you have to select a relevant layer!"*.
+- Past that check the tool has messages of its own — *"Please select at least one point with time series data"* and *"Please select a layer with time series observation points"* — which you can still hit when the active layer changes between the check and the plot.
+- Readings are ordered by `date_time` and joined with a straight line, so a long gap in a series shows up as one long segment. If you want gaps broken open, use [Custom plots](#custom-plots), which has a **Discontinuous plot if time step > days** setting.
+- The tool plots exactly one column. To compare two different columns or two different tables in one chart, use [Custom plots](#custom-plots).
 
-1. Select the table and column for xy scatter plot: Midvatten - Midvatten Settings: e.g. XY Scatter - Table = seismic_data, x-column = length, y1-columne = bedrock, y2-column = ground 
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/xy_scatter_settings_v1_1.png)
-2. Select the layer corresponding to the xy scatter plot data, e.g. for seismic data select obs_lines 
-3. Choose objects corresponding to the data you want to be plotted 
-4. Choose Midvatten - View plot - Scatter Plot (or click the button on the toolbar)  
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/seismics_plot.png)
- 
-## Create Piper Diagram
+**Data written.** None — this tool only reads.
 
-**Midvatten → View plot → Piper diagram**
+---
 
-> **Note**: The old "Piper diagram" (version 1, rectangular layout) has been removed. The former "Piper diagram version 2" is now the only implementation and is simply called **"Piper diagram"**.
+### Scatter plot
+*Menu:* Midvatten ▸ Plots ▸ Scatter plot · *Toolbar:* yes · *Requires:* a database selected in Settings, and a feature selection in the active layer
 
-The Piper diagram requires that `w_qual_lab` contains the major cation and anion concentrations in mg/l.
+**What it does.** Plots up to three y-columns against one x-column, one set of lines per selected feature. It is meant for data measured along a line rather than over time: `seismic_data` and `vlf_data` are linked to `obs_lines`, so the natural x-column is `length` (distance along the line) and the y-columns are `ground`, `bedrock` and `gw_table`.
 
-### Setup
+Like the time series plot it reads the `obsid` column of the active layer and takes table and columns from the [[Settings]] dock, this time from the **XYplot** tab. Each series is labelled with the obsid and the column name, so three selected lines with two y-columns give six legend entries.
 
-1. Open **Midvatten Settings (F6) → Tab: Piper diagram** and map your parameter names to the required ions:
+**Steps**
 
-> **Figure needed** — `images/piper_settings_v2.png`
-> _Show the Piper diagram tab in Midvatten Settings with the Cl, HCO3, SO4, Na+K, Ca, Mg fields filled in with the corresponding parameter strings from the database._
+1. In the [[Settings]] dock, **XYplot** tab: set **Table:** to `seismic_data`, **x-column:** to `length`, **y1-column:** to `ground` and **y2-column:** to `bedrock`. Leave **y3-column:** empty unless you want a third series.
+2. Make `obs_lines` the active layer.
+3. Select the lines to plot — in the tutorial data the seismic lines `S1`, `S2` and `S3`.
+4. **Midvatten ▸ Plots ▸ Scatter plot**, or the toolbar button.
 
-![Piper settings](images/piper_settings_v1_1.png)
+![Scatter plot of seismic_data for three selected obs_lines](images/1.9.0/plots_xyplot.png)
 
-   Required ions: **Cl** (chloride), **HCO3** (alkalinity), **SO4** (sulphate), **Na+K** (sodium + potassium), **Ca** (calcium), **Mg** (magnesium)
+**Options**
 
-   If any field is left empty, the plugin attempts automatic detection using these patterns:
-   - Chloride: parameter contains `klorid` or `chloride`
-   - Alkalinity: contains `alkalinitet` or `alcalinity`
-   - Sulphate: contains `sulfat` or `sulphat`
-   - Natrium/sodium: contains `natrium`
-   - Potassium: contains `kalium` or `potassium`
-   - Calcium: contains `kalcium` or `calcium`
-   - Magnesium: contains `magnesium`
+All of these live on the **XYplot** tab of the [[Settings]] dock.
 
-2. Choose how to differentiate markers using the **Markers unique for** combo: by `obsid`, `type`, or `date_time`.
+| Control | Meaning | Default |
+|---|---|---|
+| **Table:** | The table to read | `seismic_data` |
+| **x-column:** | The column plotted on the x-axis, and the column the rows are sorted by | `length` |
+| **y1-column:** | First y-series. Always plotted | `ground` |
+| **y2-column:** | Second y-series. Leave empty to plot only y1 | `bedrock` |
+| **y3-column:** | Third y-series. Leave empty to plot only y1 and y2 | empty |
+| **Dot markers on lines** | Draw a circle marker at every point in addition to the line | unchecked |
 
-### Create the plot
+**Notes and messages.**
 
-1. Select observation points in the layer (using `obs_p_w_qual_lab` is recommended).
-2. **Midvatten → View plot → Piper diagram**
+- Selection is checked before the tool starts. With nothing selected the message bar says *"Error, select at least one object in the qgis layer!"* and *"Error, you have to select some features!"*; if the active layer has no `obsid` field, *"Select a layer that has a 'obsid' field first."*; with no layer active at all, *"Error, you have to select a relevant layer!"*.
+- The tool's own fallbacks are *"Please select at least one point with xy data"* and *"Please select a layer containing observations with xy data"*.
+- The y-axis label is the three column names stacked on separate lines, so it reads correctly even when only one or two are used.
+- Rows where a y-column is NULL break the numeric conversion, so keep the chosen columns filled for the features you plot.
 
-![Piper diagram example](images/Piper_types_colored_legend.png)
+**Data written.** None — this tool only reads.
 
-This feature is intended for quick visual access to water chemistry data, not for final publication-quality reports.
+---
 
-**Hidden feature: extract piper diagram data**
+### Stratigraphy plot
+*Menu:* Midvatten ▸ Plots ▸ Stratigraphy plot · *Toolbar:* yes · *Requires:* a database selected in Settings, and a feature selection in the active layer
 
-If you want to make your own piper diagram with full control of legend and layout, open the Python Console (**Plugins → Python Console**) before running the Piper diagram. The raw data is printed to the console and can be copied into a spreadsheet:
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/piper_diagram.png)  
-[(Higher res. image)](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/piper_diagram.png?attredirects=0)
+**What it does.** Draws the selected boreholes as vertical bars side by side, one bar per observation point, each layer coloured and hatched according to its `stratigraphy.geoshort` (or its `stratigraphy.capacity`), with the layer text written beside the bar. The bars are drawn to a shared elevation scale, so layers at the same level line up across boreholes.
 
-## Create section plot
+The top of each bar is read from the *active layer's* `h_gs` field, and the layers themselves from the `stratigraphy` table. That means the active layer has to carry the attributes: `obsid`, `h_gs` (or `h_toc`) and, for boreholes with no stratigraphy rows at all, `length`. `obs_points` and the `obs_p_w_strat` view both do.
 
-**Please note! This feature assumes that projected coordinate reference systems are used (it will not work with tutorial data where CRS=EPSG 4326). It is also highly recommended to use the same Coordinate Reference System (CRS) for both the project and all involved layers.**
+The bars are ordered along whichever coordinate axis spreads the selected points furthest — east–west if that distance is the larger, otherwise south–north — so a roughly linear set of boreholes comes out in the order you would walk them. For a real cross section along a chosen line, with terrain and water levels, use the [Section plot](#section-plot) instead.
 
-New in version 1.6.2:
-* New ui for sectionplot. Settings now located in separate tab. The settings tab can be floated and moved also.
-* If no section line is selected, Sectionplot now plots like the Stratigraphyplot. (Thanks to Simon O'Connor!)
-* Capacity colors can now be used in the same way as Stratigraphyplot. (Thanks to Simon O'Connor!)
-* Hydroexplanation (capacity explanation) can now be used as text for layers. (Thanks to Simon O'Connor!)
-* Sectionplot can now (hopefully) be maximized. (Thanks to Simon O'Connor!)
-* Plotsize now set in template in inches in "rcParams": {"figure.figsize": [6.4, 4.8]} and by checking radiobutton Plotsize: "Fixed".
-* Sectionplot can now be used with one obsid. No longer limited to more than one.
-* Sectionplot can now be used with only a selected line layer (for plotting DEMS and seismic).
-* Removed redraw button. Legend updates automatically when clicking NavigationToolbar Apply button.
+**Steps**
 
-1. Activate obs_points layer and the select the observations that you want to be included in section plot  (~~You must select at least two points to get a section plot~~. //Version 1.6.2 and onwards has resolved this issue) 
-2. Select any polyline layer that describes your section and select exactly one (1) feature in this layer. ACTIVATE THIS LAYER
-    _Please notice: if you want to plot DEM(s) in your profile. This polyline layer and the DEM(s) must have the same CRS._
-3. Select Midvatten - View plot - Plot Section (or click the button on the toolbar). Then you get a docked panel with section plot (click image to enlarge):
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/sectionplot_manual.png)
-[(Higher res. image)](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/sectionplot_manual.png?attredirects=0)
+1. Make `obs_points` (or the `obs_p_w_strat` view, which only holds points that have stratigraphy) the active layer.
+2. Select the boreholes. In the tutorial data, `Pz0903`, `Pz0905`, `Pz0917` and `Pz0918` all have several layers each.
+3. **Midvatten ▸ Plots ▸ Stratigraphy plot**, or the toolbar button. The **Identify Results** window opens.
 
-The image above is from a development version of plugin, the one below shows section plot from version 1.1.12
+![Stratigraphy plot for four selected piezometers](images/1.9.0/plots_stratigraphy.png)
 
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/section_plot_strat_gw_dem_etc.png)  
-[(Higher res. image)](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/section_plot_strat_gw_dem_etc.png?attredirects=0)
+4. Switch between **Geo** and **Hydro** colouring, and choose what text to write beside each layer.
+5. **Print** opens the system print dialog (landscape by default), which is also how you get the diagram to PDF.
 
-and the next screendump is a section plot without stratigraphy, good for studying water level profiles:  
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/section_plot_only_gw.png)  
-[(Higher res. image)](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/section_plot_only_gw.png?attredirects=0)  
+**Options**
 
+| Control | Meaning | Default |
+|---|---|---|
+| **Geo** | Colour and hatch each layer from its `geoshort`, using `zz_stratigraphy_plots.color_qt` and `zz_stratigraphy_plots.brush_qt` | selected |
+| **Hydro** | Colour each layer from its `capacity` instead, using `zz_capacity_plots.color_qt` | — |
+| **Show text** | Write text beside each layer. Uncheck for bare bars | checked |
+| *(text combo)* | What to write: `geology`, `comment`, `geoshort`, `hydro`, `hydro explanation` or `development`. `hydro explanation` writes the `explanation` from `zz_capacity` rather than the code itself | `geology` |
+| **Print** | Open the print dialog and print the diagram as drawn | — |
+| **Close** | Close the window | — |
 
-### Modify/update your section plot
+**Notes and messages.**
 
-The colors and patterns ("hatches") for stratigraphy are defined by the data domain zz_strat which is described on the page [[data domains/dictionaries|Data-domains]]. Update this table to change colors and patterns. 
+- A `geoshort` with no matching row in `zz_stratigraphy_plots` is drawn white and unhatched; a `capacity` with no match in `zz_capacity_plots` is drawn white. Adding your own codes is a matter of adding rows to those tables — see [[Data-domains]].
+- If the data domain tables cannot be read at all the plugin falls back to a built-in dictionary and says *"Reading zz_strat* tables failed. Using default dictionary instead"* (or, for the capacity colours, *"Getting hydrocolors from database failed, using fallback method!"*).
+- Selection is checked before the tool starts. With nothing selected the message bar says *"Error, select at least one object in the qgis layer!"* and *"Error, you have to select some features!"*; if the active layer has no `obsid` field, *"Select a layer that has a 'obsid' field first."*; with no layer active at all, *"Error, you have to select a relevant layer!"*.
+- Past the check, an empty selection gives *"No selection: No features are selected"*. A borehole whose stratigraphy rows are inconsistent gives *"Data sanity problem, obsid: %s\n%s"* and the plot is not drawn; any other failure gives *"The stratigraphy plot failed, check Midvatten plugin settings and your data!"* with the details in the log panel.
+- An empty window showing *"No data to display"* means none of the selected points had usable stratigraphy rows.
+- Points whose `h_gs` is empty are placed using `h_toc`, or at −1 if that is missing too, and the message bar says *"%s obsids: h_gs missing, used h_toc or -1 instead."* with the obsids listed in the log.
+- A borehole with no rows in `stratigraphy` is still drawn, as a single blank layer down to its `length`.
+- The window is resizable, and widening it is usually what you want — the bars share the width evenly, so four boreholes in a 500-pixel window are narrow.
 
-In the left hand panel there are a few options that may be selected to alter your plot: 
+**Data written.** None — this tool only reads.
 
-1. Select water level table and dates to be plotted in the section (the plugin will search for first the observations that match the date-time strings, so you may simply write "2014" to get the first water level measurements for year 2014)
-2. Select your DEM(s) from the list of visible single band raster layers (with same CRS as the polyline layer and the qgis project) 
-3. Check/uncheck "Stratigraphy" check box to hide/show the stratigraphy plot (thus enable a section plot witn only water level or DEM info along the section)
-4. Check/uncheck "Labels" check box to hide/show obsid for each observation point
-5. Select text to be plotted beside each stratigraphy layer
-6. Adjust column width as desired (% of full distance)
-7. Indicate Drill stop:
-    Type a string corresponding to the drill stop type you want to indicate in your plot 
-    this string is compared to the field drillstop in your obs_points table
-    you may use % as wild card
-    example: %bedrock% 
-    ((This is not case sensitive, the sqlite clause is: select where lower(drillstop) like 'yourstringhere'))  
-8. Then click "replot"
+---
 
-### Well screen overlay
+### Section plot
+*Menu:* Midvatten ▸ Plots ▸ Section plot · *Toolbar:* yes · *Requires:* a database selected in Settings
 
-If your database contains well screen data in the `screen` table, the section plot can display screen intervals for each observation point as an overlay on the borehole columns.
+**What it does.** Projects everything you have onto one profile line: stratigraphy bars for the boreholes near the line, water levels for chosen dates, ground and bedrock surfaces sampled from DEM rasters, well screens, seismic data from `seismic_data`, a TEM resistivity inversion from `tem_data`, and background images from `profile_images`. It opens as a dock — **Midvatten Section Plot** — with a **Plot** tab and a **Settings** tab, so you can change a setting and press **Replot** without losing the plot.
 
-To configure the screen overlay:
-1. Open the Section Plot **Settings** tab.
-2. Find the **Screens** mode combo and select **Behind** (draw screens behind geology bars) or **On top** (draw them in front).
-3. Screen styles (fill colour, hatch pattern, edge colour, line width) are driven by the `zz_screen_plots` lookup table, keyed on the `screenshort` code in the `screen` table.
+The x-axis is the distance along the section line and is labelled with the line's own name, for example *Distance along section vlf02*.
 
-> **Figure needed** — `images/sectionplot_with_screens_v2.png`
-> _Show a section plot with well screen intervals displayed as hatched overlays on the borehole columns. The settings panel should show the Screens mode combo set to "Behind" or "On top"._
+#### Before you start
 
-### TEM data
+The tool works from the *current* layer and its selection:
 
-The Section Plot can render TEM2Go inversion model data from the `tem_data` table as a colour-mapped cross-section behind or alongside the stratigraphy data.
+1. Make `obs_lines` (or any line layer) the active layer and select **exactly one** line feature — that line defines the section.
+2. Select the observation points you want in `obs_points`. With the tutorial data, select the line `vlf02` and the six points within about 400 m of it (`Pz1042`–`Pz1046` and `Pz1203`).
+3. **Midvatten ▸ Plots ▸ Section plot**, or the toolbar button.
 
-Settings (in the **TEM** tab of the Section Plot settings dock):
+You can also run it with no line at all: select points in a point layer only, and the bars are lined up south–north or west–east instead. The plugin says so — *"No line layer was selected. The stratigraphy bars will be lined up from south-north or west-east and no DEMS will be plotted."*
 
-| Control | Description |
+#### The Settings tab
+
+![Section plot settings panel, on the dock's Settings tab](images/1.9.0/plots_section_dialog.png)
+
+**Replot** at the top redraws with the current settings. Below it are six collapsible groups. Most settings are remembered with the QGIS project.
+
+**Water levels**
+
+| Control | Meaning | Default |
+|---|---|---|
+| **W level table:** | Table to take water levels from. Tables that cannot hold levels (`seismic_data`, `w_flow`, `stratigraphy` and similar) are not offered | `w_levels` |
+| **Include views** | Also offer database views in the list above | unchecked |
+| **Specific dates** | Plot the water level as it stood on given dates. One date per line in **Date time for water level:**; each line becomes its own water level line in the plot | checked |
+| **Interactive mode** | Plot the whole series instead and give the figure a date slider. **Resample rule** is a pandas offset alias (`1D`, `1M`, …), **Resample offset** shifts the resampling window, **Resample how** is the aggregation (`mean`, `max`, …) and **Skip NaN** drops resampled steps with no data | unchecked |
+
+**Digital elevation models**
+
+| Control | Meaning | Default |
+|---|---|---|
+| *(raster list)* | Select the single-band float rasters to sample along the line. They must be loaded and visible in the QGIS project. Select more than one to draw, for example, both a ground surface and a bedrock surface | none |
+| **Sampling distance (m)** | Node spacing of the sampled DEM line. `1` gives a node every metre; `0` picks a resolution automatically | `0.0` |
+| **Graded coloration** | Fill below each DEM line with a colour gradient. Colours come from a polygon layer named after the raster with `_secplotcolor` appended (for example `groundsurface` and `groundsurface_secplotcolor`), whose categorised symbology supplies the fill colours and the legend labels | checked |
+| **Depth (m)** | How far below the raster the gradient reaches | `2.0` |
+| **Number of layers** | Number of graded bands. More bands are smoother and slower | `20` |
+| **Maximum opacity** / **Minimum opacity** | Opacity of the topmost and bottom band | `0.8` / `0.0` |
+
+**Bars**
+
+| Control | Meaning | Default |
+|---|---|---|
+| **Drillstop:** | An SQL `LIKE` pattern matched against `obs_points.drillstop`. Boreholes that match get the bedrock symbol at their bottom | `%bedrock%` |
+| **Layer text:** | Text written beside each stratigraphy layer: `geology`, `geoshort`, `capacity`, `hydroexplanation`, `development` or `comment`. Empty writes nothing | empty |
+| **Alignment:** **Center** / **Edge** | Whether that text is centred on the bar or set beside its edge | **Center** |
+| **Layers:** **Geology** / **Hydrology** / **None** | Colour the bars from `geoshort` (`zz_stratigraphy_plots`), from `capacity` (`zz_capacity_plots`), or draw no stratigraphy at all | **Geology** |
+| **Barwidths:** **% of profile** / **% of plot** + value | Bar width, either as a percentage of the section length or of the plot width. It also sets the DEM sampling interval | **% of plot**, `2.0` |
+| **Obsid labels** | Write the obsid above each bar | checked |
+| **Screens:** | Draw well screens from the `screen` table: **None**, **Behind** the stratigraphy bars, or **On top** of them | **Behind** |
+| **Screen width factor:** | Screen width relative to the stratigraphy bar width, 0.1–2.0. Above 1 the screen sticks out past the bar, which is what makes it visible when drawn **Behind** | `1.2` |
+| **Screen text:** | Text written beside each screen: `screenshort`, `screen`, `comment`, `diam_inner` or `diam_outer`. Empty writes nothing | empty |
+
+**TEM inversion model**
+
+| Control | Meaning | Default |
+|---|---|---|
+| **Inversion model name** | Which inversion from `tem_data` to paint. The list holds the `inversion_name` values belonging to the selected line; empty paints nothing | empty |
+| **Plot data fit** | Add a second axes above the section showing `tem_data.data_fit` along the line | unchecked |
+| **Colormap** | Any matplotlib colormap | `jet` |
+| **Colormap normalization** | `log` or `linear` scaling of resistivity to colour | `log` |
+| **Colormap vmin / vmax** | Fix the colour scale to a resistivity range. Left empty, the range is taken from the values above the depth of investigation | empty |
+| **Shading** | `nearest` (one solid colour per cell) or `gouraud` (interpolated corners) | `nearest` |
+| **Alpha above doi** / **Alpha below doi** | Opacity above and below the depth of investigation, 0–1. The lower default below the DOI is what makes the unreliable part of the model read as faded | `1.0` / `0.7` |
+| **Edgecolors** | Colour of the cell edges (`none`, `face`, or a colour name) | empty (`none`) |
+| **Snap** | Snap the mesh to pixel boundaries | unchecked |
+| **Rasterized** | Rasterize the mesh when saving to a vector format. Faster and smaller for large models | unchecked |
+
+**Images**
+
+| Control | Meaning | Default |
+|---|---|---|
+| *(image list)* | The `profile_images.alias` values registered for the selected line. Select one or more to draw them behind or over the section, positioned by their `extent_left_right_top_bottom` | none |
+| **zorder(s)** | Drawing order. One value, or a `;`-separated list matching the alphabetical order of the selected images | `1` |
+| **alpha(s)** | Opacity, 0–1. One value or a `;`-separated list, same rule | `1.0` |
+| **clip** | Clip each image with its `clip_left_right_top_bottom` before placing it | checked |
+
+**Plot settings**
+
+| Control | Meaning | Default |
+|---|---|---|
+| **Legend** | Draw the legend | checked |
+| **Plotsize:** **Dynamic** / **Fixed** | **Dynamic** fits the figure to the dock; **Fixed** uses `figure.figsize` from the style file | **Dynamic** |
+| **Templates:** list with **Load**, **Edit**, **Save as...**, **Import**, **Remove** | Named collections of plot settings and matplotlib `rcParams`. **Load** applies one, **Edit** opens the loaded one for editing without saving, **Save as...** writes it to a file, **Import** adds template files and **Remove** takes one off the list without deleting the file. The label beside the list shows which template is loaded, or `(manual)` when the settings have been changed by hand | `(manual)` |
+
+#### Well screens
+
+> **Changed in 1.9.0:** the screen overlay is new. It draws the rows of the `screen` table, with the style of each screen taken from `zz_screen_plots`.
+
+Set **Screens:** to **Behind** or **On top** and the screened interval of every plotted borehole is drawn as its own bar. **Behind** with a **Screen width factor** above 1 leaves the screen visible as a collar around the stratigraphy bar; **On top** covers the stratigraphy instead. Each screen's fill colour, edge colour, hatch and line width come from the `zz_screen_plots` row matching its `screen.screenshort`, falling back to the `default` row — so `pvc solid`, `jws` and `stainless` can each look different, and they appear in the legend as `screen pvc solid`, `screen jws` and so on.
+
+![Section along vlf02 with well screens drawn behind the stratigraphy bars](images/1.9.0/plots_section_screens.png)
+
+If `zz_screen_plots` cannot be read the plugin still draws the screens, with a plain fallback style and the message *"Getting screen styles from zz_screen_plots failed, using fallback"*.
+
+#### TEM inversion models
+
+> **Changed in 1.9.0:** support for TEM2Go inversion models, including the data-fit subplot and gaps in the model, is new.
+
+Rows in `tem_data` hold, per position along the line, an elevation, a depth of investigation and matching lists of layer thicknesses and resistivities. Pick the model under **Inversion model name** and it is painted as a resistivity section under the boreholes; everything below the DOI is drawn at the lower **Alpha below doi** so you can see at a glance where the model stops being reliable.
+
+![Section along vlf02 with the TEM inversion tutorial_inversion painted](images/1.9.0/plots_section_tem.png)
+
+If the database has no `tem_data` table the combo box is empty and its tooltip says *"Upgrade (export) the database to add the table tem_data."* The `profile_images` list behaves the same way, showing *"Table profile_images missing in database."* Both tables are added by exporting to a new SpatiaLite database — see [[Export-data]].
+
+#### Working with the figure
+
+The figure carries the usual matplotlib navigation toolbar plus two Midvatten buttons:
+
+| Button | What it does |
 |---|---|
-| **Inversion model** | Select which inversion model to plot (populated from the `inversion_name` values in `tem_data` for the selected section line) |
-| **Colormap** | Any matplotlib colormap (e.g. `viridis`, `jet`, `RdYlBu_r`) |
-| **Normalisation** | `log` (logarithmic, suited for resistivity) or `linear` |
-| **Shading** | `nearest` (step colour blocks) or `gouraud` (smooth interpolation) |
+| **Reverse x-axis** | Flip the section left to right, for when the line was digitised in the direction opposite to how you want to present it |
+| **Detach fig** | Move the figure out of the dock into its own window, so it can be made large or put on a second screen |
 
-The plot also draws the **data-fit** curve (model fit vs. measurement). Gaps in the TEM data are handled gracefully in `nearest` mode.
+> **Changed in 1.9.0:** **Reverse x-axis** and **Detach fig** are new, and so is the section line name in the x-axis label.
 
-If the `tem_data` table does not exist (older database), the combo shows an upgrade hint.
+**Right-click anywhere in the section** and QGIS flashes the corresponding position on the section line in the map canvas — the quickest way to answer "where along the line is this?".
 
-> **Figure needed** — `images/sectionplot_tem_v2.png`
-> _Show a section plot with TEM resistivity data displayed as a coloured cross-section (pcolormesh). The TEM settings tab should be visible with the colormap and normalisation controls._
+**Notes and messages.**
 
-### Profile images
+- The tool refuses to run without an active layer (*"You must select at least one layer and one feature!"*), with a non-vector active layer (*"You must activate the vector line layer that defines the section."*) and with more than one line selected (*"You must select only one line feature that defines the section"*).
+- If `obs_points` is in edit mode the section is drawn without boreholes: *"Layer obs_points is in editing mode! Plotting without observations!"*
+- The settings panel can be floated out of the dock; it then becomes a window titled **Sectionplot settings**.
+- Profile line layers without an `obsid` column are supported — the line just contributes its geometry, and TEM data, profile images and seismic data (which are all keyed on `obs_lines.obsid`) are skipped.
 
-Background images (e.g. resistivity cross-sections from external software, geophysical interpretation images) can be placed behind the borehole data in the section plot. Images are stored in the `profile_images` table linked to the section line (`obs_lines`).
+**Data written.** None — this tool only reads. The tables it draws from are `stratigraphy`, `screen`, `w_levels` (or whichever **W level table:** you choose), `seismic_data`, `tem_data` and `profile_images` (see [[Database-tables]]), styled through `zz_stratigraphy_plots`, `zz_capacity_plots` and `zz_screen_plots` (see [[Data-domains]]).
 
-Settings (in the **Images** tab of the Section Plot settings dock):
+---
 
-| Control | Description |
+### Custom plots
+*Menu:* Midvatten ▸ Plots ▸ Custom plots · *Toolbar:* yes · *Requires:* a database selected in Settings
+
+**What it does.** The general-purpose chart builder: pick any table, any x-column and y-column, filter the rows two ways, and plot up to three such series in one chart. It is the tool to reach for when the [Time series plot](#time-series-plot) is too rigid — different tables in one figure, a filtered subset, a rolling mean, a derived rate.
+
+It is a persistent window (**Custom plot generator for Midvatten plugin**): choosing the menu entry again raises the one you already have open.
+
+![Custom plot generator with a water level chart](images/1.9.0/plots_custom_dialog.png)
+
+**Steps**
+
+1. **Midvatten ▸ Plots ▸ Custom plots**, or the toolbar button.
+2. On **Tab 1**, choose **Table:**, **x-axis:** and **y-axis:** — for example `w_levels`, `date_time` and `level_masl`.
+3. Choose **Filter #1** (typically `obsid`) and select the values you want in the list below it. **From selection** picks the values matching the current map selection.
+4. Choose a **Plot type**.
+5. Click **Plot chart**. The chart appears on the **Plot** tab.
+6. Repeat on **Tab 2** and **Tab 3** for further series, then **Plot chart** again — all three tabs are drawn into the same axes.
+
+**Options**
+
+Each of **Tab 1**, **Tab 2** and **Tab 3** has the same controls:
+
+| Control | Meaning | Default |
+|---|---|---|
+| **Table:** / **x-axis:** / **y-axis:** | The source of this series | `w_levels`, `date_time`, `level_masl` on Tab 1; empty on Tab 2 and 3 |
+| **Filter #1** / **Filter #2** | Two filter columns; select values in the list under each. Only rows matching both filters are plotted | empty |
+| **Filtersettings** ▸ **Dependent filtering** | Only offer values in one filter list that survive the other filter's selection | unchecked |
+| **Filtersettings** ▸ **From selection** | Fill the filter selection from the features selected in the active layer, matching on the filter column name | — |
+| **Filtersettings** ▸ *(list filter)* | Type to narrow the value list; `;` separates several words, matching is case insensitive | empty |
+| **Plot type** | `line`, `line and marker`, `line and cross`, `marker`, `step-pre`, `step-post` or `frequency`. `step-pre`/`step-post` suit values that hold until the next reading; `frequency` (time plots only) plots the rate of change per second between consecutive readings instead of the values themselves | `line` |
+| **Show plot settings** ▸ **Remove mean** | Subtract the series mean, to compare shapes rather than levels | unchecked |
+| **Show plot settings** ▸ **y scaling factor** / **y offset** | Apply `y = ax + b` to the series, for putting two differently scaled quantities on one axis | empty |
+
+Below the tabs:
+
+| Control | Meaning | Default |
+|---|---|---|
+| **Discontinuous plot if time step > days** | Break the line where consecutive readings are further apart than this many days, so gaps in a series read as gaps. `0` never breaks | `0.00` |
+| **Plot chart** | Draw all three tabs into the chart | — |
+| **Save as csv** | Write the data behind the current chart to a CSV file | — |
+
+The **Settings** tab of the window holds the appearance settings:
+
+| Control | Meaning | Default |
+|---|---|---|
+| **Chart settings** ▸ **Grid** | Draw the grid | checked |
+| **Chart settings** ▸ **Legend** with **Legend x-pos** / **Legend y-pos** | Draw the legend and place it | checked |
+| **Chart settings** ▸ **Axes limits** **xmin** / **xmax** / **ymin** / **ymax** | Fix the axis ranges. The x fields are date pickers, but they are used for xy plots as well | auto |
+| **Chart settings** ▸ **Regular xaxis interval** | Tick marks at regular intervals only. Unchecked, ticks also land on the first day of a month, first hour of a day and so on | unchecked |
+| **Styles** ▸ *(style list)* | The matplotlib style used for the plot, listed from your stylelib folder | Midvatten default |
+| **Styles** ▸ **Plotsize:** **Dynamic** / **Fixed** | Fit the figure to the window, or use `figure.figsize` from the style file | **Dynamic** |
+| **Styles** ▸ **Import** / **Open folder** / **Save As...** | Import a `.mplstyle` file into the stylelib, open the stylelib folder, or save the selected style to a file | — |
+| **Styles** ▸ **Available settings** | Write the list of settable `rcParams` to the log panel | — |
+| **Styles** ▸ **Fix styles...** | Open the [Fix style files](#fix-style-files) dialog | — |
+
+#### Fix style files
+
+> **Changed in 1.9.0:** this dialog is new. It repairs style files that were written against a different matplotlib version.
+
+Matplotlib renames and removes `rcParams` keys between versions, and a style file containing a key this matplotlib does not know makes the plot fail. **Fix styles...** scans every `.mplstyle` file in your stylelib folder (under matplotlib's config directory) and lists what it found.
+
+![Fix style files dialog](images/1.9.0/plots_custom_fix_styles.png)
+
+Each row is one style file, either *"%s  —  OK"* or *"%s  —  %d unknown key(s): %s"* naming the offending keys. Files with unknown keys start out ticked.
+
+| Control | Meaning |
 |---|---|
-| **Image** | Select a stored image by its `alias` name |
-| **Alpha** | Transparency (0 = fully transparent, 1 = opaque) |
-| **Z-order** | Layer order relative to other plot elements |
-| **Clip** | Apply pixel-crop values from `profile_images.clip_left_right_top_bottom` before rendering |
+| **Select all** / **Deselect all** | Tick or untick every file |
+| **Fix selected** | Rewrite the ticked files with the unknown keys removed; comments, blank lines and every recognised key are kept as they were. Enabled only while something is ticked |
+| **Close** | Close without changing anything |
 
-The image is stretched to the extent defined in `profile_images.extent_left_right_top_bottom` (metres, relative to the section line).
+After a fix the message bar reports *"Fixed %d style file(s): %s"* and the list is rescanned, so the fixed files show as OK.
 
-> **Figure needed** — `images/sectionplot_profile_image_v2.png`
-> _Show a section plot with a geophysical interpretation image visible as a background layer. The Images tab should be visible in the settings dock._
+**Notes and messages.**
 
-### Reverse x-axis
+- All three tabs must agree on the kind of x-axis. Mixing a `date_time` x-column on one tab with a numeric one on another gives *"Plotting both xy and time plot at the same time doesn't work! Check the x-y axix settings in all tabs!"*
+- Clicking a point in the chart annotates it with its values.
+- The tab layout, tables, columns, filters, titles and style are stored with the QGIS project, so a project reopens with the chart you last set up.
 
-Click the **Reverse x-axis** button in the Section Plot toolbar to flip the horizontal direction of the section. Useful when your profile line direction does not match the natural left-to-right reading direction.
+**Data written.** None to the database. **Save as csv** writes a file where you choose.
 
-### Detach figure
+---
 
-Click the **Detach figure** button in the toolbar to open the section plot in a standalone floating window. The legend updates automatically when you click the navigation toolbar Apply button.
+### Piper diagram
+*Menu:* Midvatten ▸ Plots ▸ Piper diagram · *Toolbar:* yes · *Requires:* a database selected in Settings; a feature selection in the active layer; `w_qual_lab` and `w_qual_field` not in edit mode if they are loaded
 
-### Section line name on x-axis
+**What it does.** Draws the classic Piper diagram — two ternary plots and a diamond — from the major cations and anions in `w_qual_lab`. One marker is plotted per sample (per `obsid` and `date_time`) in each of the three fields, so water types can be read off and compared between points.
 
-The name of the selected section line feature is shown in the x-axis label.
+Concentrations must be stored **in mg/l**; the plugin converts them to meq/l itself. A sample is plotted only when *all seven* parameters (Cl, HCO₃, SO₄, Na, K, Ca, Mg) are present for that obsid and date — a sample missing one of them is silently left out.
 
-### Right-click flashes position on section line
+**Steps**
 
-Right-clicking anywhere in the section plot flashes the corresponding distance position on the section line in the QGIS map canvas.
+1. Open the [[Settings]] dock and go to the **Piper** tab.
+2. Set the seven parameter fields to the parameter names your database actually uses. Each combo box is filled from the parameter values found in `w_qual_lab`.
+3. Choose **Markers unique for:**.
+4. Make `obs_points` (or a view over it) the active layer and select the points to plot.
+5. **Midvatten ▸ Plots ▸ Piper diagram**, or the toolbar button.
 
-**Hidden feature: add seismic data to your plot**
+![Piper diagram of the selected observation points](images/1.9.0/plots_piper.png)
 
-If your selected polyline layer is obs_lines in the Midvatten database and there are some seismic data for the selected polyline feature (stored in the table seismic_data in Midvatten db). Then the corresponding values for "ground" and "bedrock" will be plotted to the section plot. (Make sure your polyline feature direction corresponds to the "length" values in table seismic_data or else your plot will be reversed).
+**Options**
 
-**Grouped water level plots**
+All of these live on the **Piper** tab of the [[Settings]] dock.
 
-(introduced in plugin version 1.5)
+| Control | Meaning | Default |
+|---|---|---|
+| **Cl, Chloride parameter:** | Parameter name holding chloride in mg/l | empty (auto-detected) |
+| **HCO3, Alcalinity parameter:** | Parameter name holding alkalinity | empty (auto-detected) |
+| **SO4, Sulfate parameter:** | Parameter name holding sulphate | empty (auto-detected) |
+| **Na, Natrium parameter:** | Parameter name holding sodium | empty (auto-detected) |
+| **K, Potassium parameter:** | Parameter name holding potassium | empty (auto-detected) |
+| **Ca, Calcium parameter:** | Parameter name holding calcium | empty (auto-detected) |
+| **Mg, Magnesium parameter:** | Parameter name holding magnesium | empty (auto-detected) |
+| **Markers unique for:** | How markers and legend entries are assigned: `obsid`, `type` (from `obs_points.type`), `date_time`, `obsid but no legend` (a marker per obsid, but no legend — useful with many points), or `simple marker` (one black circle for everything) | `type` |
 
-Plotted water levels (step 1. above) for the chosen dates can be grouped by adding a list of obsids after the date, ex:
-```
-YYYY;obsid1;obsid2
-XXXX;obsid3;obsid4
-```
-This is useful for creating separate water level plots for observations of different types, for example surface water and ground water wells.
+A parameter field left empty is filled in by pattern matching on the parameter name, case insensitively:
 
-## Create water quality report
+| Ion | Matches a parameter name containing |
+|---|---|
+| Cl | `klorid` or `chloride` |
+| HCO₃ | `alkalinitet` or `alcalinity` |
+| SO₄ | `sulfat` or `sulphat` |
+| Na | `natrium` |
+| K | `kalium` or `potassium` |
+| Ca | `kalcium` or `calcium` |
+| Mg | `magnesium` |
 
-1. select Midvatten - Midvatten Settings - Tab W quality report and make selections according to your data (default settings: Table = w_qual_lab, parameter name = parameter value = reading_txt Analysis)  
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/w_qual_report_settings_v1_1.png)
+That covers Swedish and English parameter names as they are usually written. Anything else — an abbreviation such as `Cl`, or a lab's own coding — has to be typed into the field, because the pattern will not match it.
 
-2. Select the layer obs_p_w_qual_lab
-3. Select the obs_points to generate a report
-4. Select Midvatten - View report - Water Quality Report (or click the button on the toolbar)
-5. The result is displayed in your default internet browser. The table can be highlighted, copied and pasted into Excel or Word  
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/w_qual_report.png)
+**Notes and messages.**
 
-Notes:
-* The report prints one of all values matching the user specified "Unique date_time format". This value is not necessarily the oldest or most recent value of all values matching the format!
+- The tab's own info text spells out the assumption: *"This feature assumes your water quality data is stored in a table "w_qual_lab" as in a midvatten default database. The parameters for piper diagrams must be given in mg/l and with the parameter names exactly as selected above."*
+- **Right-click** a point in the diagram and two dotted red lines are drawn from it down to the two ternary plots, showing which cation and anion composition it corresponds to. Moving the pointer back into the figure clears them.
+- Selection is checked before the tool starts. With nothing selected the message bar says *"Error, select at least one object in the qgis layer!"* and *"Error, you have to select some features!"*; if the active layer has no `obsid` field, *"Select a layer that has a 'obsid' field first."*; with no layer active at all, *"Error, you have to select a relevant layer!"*.
+- An empty diagram almost always means the parameter names do not match: check the **Piper** tab against the parameter values actually in `w_qual_lab`.
+- Marker shapes and colours cycle through a fixed set, so with many distinct obsids or dates the same marker eventually comes round again.
 
-## Create compact water quality report
-
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/compact_w_qual_report.png)
-
-Feature for exporting water quality from w_qual_lab in a compact format for report attachments spanning multiple report pages.
-The feature produces table that is assumed to be copied into a word processor.
-Water quality data is sorted by obsid and date_time and split into multiple tables.
-Each table contains a user specified number of columns which is chosen with regard to the report page size (A4/A3/landscape/portrait).
-
-The format of each table is hard coded to:  
-
-| obsid | obs1 | obs1 | obs2 |  
-| :-------------: | :-------------: | :-------------: | :-------------: |  
-| **date_time** | **2018-01-01 11:00** | **2018-01-02 12:00** | **2018-01-01 11:00** | 
-| **report** | **0001** | **1002** | **2003** |
-| Par1, unit1 | 1.34 | <10 | | 
-| Par2, unit2 | | 5.67 | 565 |  
-
-HOWTO:
-
-1. Choose data to be included. This can be done in 3 or more ways:  
-
-   a) Create report for chosen obsids:
-Select "Data from selected obsids in sql table" and choose w_qual_lab in the dropdown list. QGIS layer containg the column obsid and select some obsids.  
-
-   b) Create reports with more filters than obsid:
-Create an sql view in the database to create a customized filter containing the rows to export. Choose the view from the dropdown list. Then choose obsids in the same way as a) above.
-
-   c) Create reports with more filter than obsid using QGIS database manager:
-   Use QGIS database manager to create QGIS layers containg the columns 'obsid', 'date_time', 'report', 'parameter', 'unit', 'reading_txt'.
-   Select "Data from selected features in active layer".
-   Then select the layer in QGIS layer list and select features in that layer to be used.
-   This is similar to step b) above but doesn't create database views.
-   !!NOTE!! For some reason, layers created in this way sometimes produces "invalid" features which isn't included in the report. Handle with care!
-2. Chose Number of data cols. This sets the maximum number of data columns each table can contain before splitting up into more tables. 
-3. Set Rowheader colwidth %. Sets the width of the "Parameter, unit" column..
-4. Chose layout for the tables.
-   One layout produces one large table with the advantage of being as compact as possible and easier for chaning table settings.
-   The other layout produces separate tables, one per page. The advantage is that headers always appear at the top of the page. Disadvantage is that settings for the tables often has to be done manually for each table, which can be time consuming.
-
-   a) Selecting "Page break between tables" produces a layout with one table per report page.  
-   b) Selecting deselecting both "Empty row between tables" and "Page break between tables" produces one long table with reocurring headers and no spaces between previous data value and new header.  
-   c) Selecting "Empty row between tables" produces same table as in b) but with the string empty_row_between_tables between the tables that can be turned into an empty row using find and replace.  
-5. Click "Ok" and copy the tables from the browser into a word processor of choice.
-
-Notes:  
-
-* There seem to be compability issues between this report, Google Chrome and copy/paste to Libre office. Opening the report using Mozilla Firefox worked better.
-* The data is extracted from the column 'reading_txt' from the chosen table/layer. 
-
-## Create general observation point report
-
-1. Select the layer obs_points
-2. Select one or more obs_point(s)
-3. Select Midvatten - View report - General Report (or click the button on the toolbar)
-4. The result is displayed in your default internet browser. The table can be highlighted, copied and pasted into Excel or Word.  
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/general_report.png)  
-[(Higher res. image)](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/general_report.png?attredirects=0)
-
-
-## Create customized general observation point report
-
-(introduced in plugin version 1.5)
-
-This report creates a report similar to the general report, but allowes more customization.
-The report is useful for creating LibreOffice writer importable tables in an easy way.
-
-Features includes:
-* Specify fields to put in the output tables.
-* Width of the tables.
-* Rounding of float-values.
-* Font size of the headers and table items (see notes below).
-* Specifying columns for stratigraphy table.
-* Include or exclude comments.
-
-1. Select the layer obs_points
-2. Select one or more obs_point(s)
-3. Select Midvatten - View report - Custom general report to open the gui:
-
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/custom_general_report.png)
-
-4. Specify which columns from table obs_points to include in the "Top left metadata table" and "Top right metadata table". See tooltip for information about rounding of values.
-5. Specify stratigraphy columns to include in the stratigraphy table in "Stratigraphy columns". See tooltip for information about adjusting column widths. "depth" is a special keyword, see tooltip.
-6. Adjust the other settings as needed.
-7. Click "Ok" to plot.
-
-Notes:
-* Most of the settings show tooltips (by placing mouse pointer over the setting). That explains the setting
-* Adjusting fontsizes: The fontsizes are adjustable by setting LibreOffice hmtl-import fontsizes (Tools - Options' - Load/Save - HTML Compatibility'.).
-Table text is written as size 1.
-Stratigraphy table header is size 2.
-The headers above each table is size 3.
-The obsid is size 4.
-* The settings are saved in the QGis project. They can also be accessed using the button "Update settings from string" and can thus be stored or altered elsewhere.
-
-
-## Create custom plot
-
-1. Make sure your database is selected in Midvatten settings
-2. Select Midvatten - View plot - Custom plots:  
-
-__Custom plot version 1.4__
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/custom_plot_1_4.png)
-[(Higher res. image)](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/custom_plot_1_4.png?attredirects=0)
-
-(__Older version of custom__. The referenced features still exists)
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/custom_plot.png)  
-[(Higher res. image)](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/custom_plot.png?attredirects=0)
-
-(__Older version of custom__. The referenced features still exists)
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/custom_plot_instruction.png)
-
-In the new window:
-
-a. Using Tab 1 - Tab 3 lets you plot from up to 3 different tables simultaneously, for each "Tab" do:
-
-b. Select Table and columns for x- and y-axis
-
-c. Set up to two filters
-
-d. Select plot type (see note below about frequency plots)
-
-e. If you want discontinuous plots, set step > 0 (in days or the corresponding unit from x-axis column)  
-
-f. Press "Plot chart" - Depending on your selection this may take some time...
-
-g. set titles as you want
-
-h. activate to show legend and grid 
-
-i. normally you would just zoom manually and drag to legend to desired position but this area (i)  lets you fine-tune axis ranges and legend position. whenever all values are set to zero, then there will be autoscaling and legend placement
-
-i2. press the "figure options" button ![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/button_figure_options.png) to change appearance of labels, plots and more (please notice that this might break your date-time format on the xaxis but it will be fixed in next step) 
-
-j. press "Redraw" to update your plot according to selections g.-i. (_and fix the broken xaxis format caused by step i2_)
-
-Notes:
-* New in 1.4: Python Pandas features resample and rolling mean can be applied to the plots if pandas is correctly installed (It must be importable by QGis). For linux this is usually as easy as "sudo apt-get install python-pandas". Installing Pandas using Windows is harder but doable and has been discussed a bit here: https://github.com/jkall/qgis-midvatten-plugin/issues/178
-
-### Style-fix dialog
-
-If custom plot templates stop rendering correctly after a matplotlib version upgrade, use the **Style-fix dialog** to repair them:
-
-1. Open a custom plot.
-2. Click **Fix plot styles** (or find it under the plot menu).
-3. The dialog scans all templates in the database and patches any matplotlib API incompatibilities.
-4. Click **Apply** — the repaired templates are written back to the database.
-
-This is needed when upgrading from older matplotlib versions where some style keyword arguments changed.
-
-**Generate frequency plots on-the-fly from pulse counts**
-
-There is an option of plotting frequency on-the-fly from a dataset with pulse counts. This feature is activated if "plot type"="frequency" is selected. Then the selected data series is divided by time step between observations (in seconds) and plotted as a frequency (which is indicated in the legend). Hence you may keep pulses in the database and directly plot them as frequency in Hz. You may also plot water flow, stored as accumulated volume (m3), as average flow (m3/s) directly with help from this feature.
-![img](https://github.com/henrikspa/qgis-midvatten-plugin/wiki/images/custom_plot_frequency.png)  
+**Data written.** None — this tool only reads.
