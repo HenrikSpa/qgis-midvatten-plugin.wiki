@@ -24,9 +24,18 @@ normal ctx.open_action() path. "Locations from: table obs_points" is
 already the default whenever any tables exist, so the scene just adds a
 parameter and pastes the current obs_points selection into the first
 parameter group's Locations box.
+
+The folder/file pickers in export_csv and export_spatialite are driven
+through their real code paths (Browse button click) rather than by
+poking private dialog state directly: QFileDialog.getExistingDirectory
+and QFileDialog.getSaveFileName are monkeypatched on the modules that
+import them (same technique as midvatten_utils.select_files in
+import_csv.py) and restored in a finally block.
 """
 from qgis.PyQt.QtCore import QTimer
-from qgis.PyQt.QtWidgets import QApplication, QDialogButtonBox, QProgressDialog
+from qgis.PyQt.QtWidgets import QApplication, QProgressDialog
+
+from midvatten.tools import create_db_dialogs, export_data
 
 FIGURES = [
     "export_csv_dialog",
@@ -64,9 +73,15 @@ def _capture_export_csv(ctx, delay_ms=800):
         if dlg is None:
             ctx.errors["export_csv_dialog"] = "no modal dialog appeared"
             return
-        dlg._folder = CSV_EXPORT_FOLDER
-        dlg._folder_edit.setText(CSV_EXPORT_FOLDER)
-        dlg._buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(True)
+        original_get_dir = export_data.QFileDialog.getExistingDirectory
+        export_data.QFileDialog.getExistingDirectory = (
+            lambda *a, **kw: CSV_EXPORT_FOLDER
+        )
+        try:
+            dlg._browse_btn.click()
+        finally:
+            export_data.QFileDialog.getExistingDirectory = original_get_dir
+        dlg._folder_edit.setCursorPosition(0)
         ctx.wait(300)
         ctx.grab(dlg, "export_csv_dialog")
         dlg.reject()
@@ -80,7 +95,14 @@ def _capture_export_spatialite_config(ctx, delay_ms=800):
         if dlg is None:
             ctx.errors["export_spatialite_dialog"] = "no modal dialog appeared"
             return
-        dlg._path_edit.setText(SPATIALITE_PATH)
+        original_get_save = create_db_dialogs.QFileDialog.getSaveFileName
+        create_db_dialogs.QFileDialog.getSaveFileName = (
+            lambda *a, **kw: (SPATIALITE_PATH, "")
+        )
+        try:
+            dlg._browse_btn.click()
+        finally:
+            create_db_dialogs.QFileDialog.getSaveFileName = original_get_save
         dlg._path_edit.setCursorPosition(0)
         ctx.wait(300)
         ctx.grab(dlg, "export_spatialite_dialog")
@@ -137,3 +159,5 @@ def scene(ctx):
     group.paste_from_selection()
     ctx.wait(300)
     ctx.grab(dlg, "export_fieldlogger_dialog")
+
+    ctx.layer("obs_points").removeSelection()
