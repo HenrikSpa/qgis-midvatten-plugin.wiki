@@ -72,6 +72,22 @@ def cmd_shoot(ns: argparse.Namespace) -> int:
     return 1 if failed else 0
 
 
+ZIP_MEMBERS = ["tutorial.sqlite", "midvatten_tutorial.qgz", "csv", "logger", "lab", "fieldlogger", "tem", "images", "dem"]
+
+
+def cmd_pack(ns: argparse.Namespace) -> int:
+    build = WIKI / "tutorial_data/build"
+    target = WIKI / "tutorial_data/midvatten_tutorial_data_1.9.0.zip"
+    target.unlink(missing_ok=True)
+    missing = [m for m in ZIP_MEMBERS if not (build / m).exists()]
+    if missing:
+        print(f"build incomplete, missing {missing}; run build.py and the make_project scene first", file=sys.stderr)
+        return 1
+    subprocess.run(["zip", "-rq", str(target), *ZIP_MEMBERS], cwd=build, check=True)
+    print(target, target.stat().st_size // 1024, "KB")
+    return 0
+
+
 def cmd_gen_actions(ns: argparse.Namespace) -> int:
     out = "/wiki/tools/generated/actions.txt"
     (WIKI / "tools/generated").mkdir(exist_ok=True)
@@ -92,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--db", default=DEFAULT_DB); p.add_argument("--project", default=DEFAULT_PROJECT)
     p.set_defaults(fn=cmd_shoot)
     sub.add_parser("gen-actions").set_defaults(fn=cmd_gen_actions)
+    sub.add_parser("pack").set_defaults(fn=cmd_pack)
     ns = ap.parse_args(argv)
     if ns.sub == "exec" and ns.cmd and ns.cmd[0] == "--":
         ns.cmd = ns.cmd[1:]

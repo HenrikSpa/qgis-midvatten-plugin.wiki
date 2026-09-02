@@ -7,3 +7,8 @@ caption = "QGIS with the Midvatten menu and toolbar"
 scene = "main_window"
 pages = ["Home", "Getting-started"]
 caption = "The Midvatten menu"
+
+[getting_started_layers_panel]
+scene = "make_project"
+pages = ["Getting-started"]
+caption = "Layers panel after Load default db-layers"
