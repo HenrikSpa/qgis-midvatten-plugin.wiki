@@ -22,7 +22,7 @@ Comments connected to obsids
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
-| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
 | date_time | text | PK, NOT NULL | Date and Time for the comment |
 | comment | text | NOT NULL | Comment |
 | staff | text | NOT NULL | Staff who made the comment |
@@ -36,7 +36,7 @@ meteorological observations
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
-| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
 | instrumentid | text | PK, NOT NULL | Instrument ID |
 | parameter | text | PK, NOT NULL, FK → zz_meteoparam.parameter | The meteorological parameter |
 | date_time | text | PK, NOT NULL | Date and Time for the observation |
@@ -101,7 +101,7 @@ Image files linked to obs_lines
 | Column | Type | Constraints | Description |
 |---|---|---|---|
 | id | integer | PK |  |
-| obsid | text | NOT NULL, FK → obs_lines.obsid (ON DELETE CASCADE) | Obsid linked to obs_lines.obsid |
+| obsid | text | NOT NULL, FK → obs_lines.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_lines.obsid |
 | alias | text | NOT NULL | The name used in SectionPlot |
 | path | text | NOT NULL | Path to image. |
 | clip_left_right_top_bottom | text |  | A list of pixels to clip the image with before using it. Ex. [54, 2052, 38, 589] |
@@ -117,7 +117,7 @@ Soil sample analyses
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
-| obsid | text | NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) |  |
+| obsid | text | NOT NULL, FK → obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) |  |
 | depth | double |  |  |
 | report | text | PK, NOT NULL |  |
 | project | text |  |  |
@@ -155,7 +155,7 @@ Interpreted data from seismic measurements
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
-| obsid | text | PK, NOT NULL, FK → obs_lines.obsid (ON DELETE CASCADE) | Obsid linked to obs_lines.obsid |
+| obsid | text | PK, NOT NULL, FK → obs_lines.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_lines.obsid |
 | length | double | PK, NOT NULL | Length along line |
 | ground | double |  | Ground surface level |
 | bedrock | double |  | Interpreted level for bedrock surface |
@@ -169,7 +169,7 @@ Spatial history for obs_points
 | Column | Type | Constraints | Description |
 |---|---|---|---|
 | id | integer | PK |  |
-| obsid | text | NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) |  |
+| obsid | text | NOT NULL, FK → obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) |  |
 | valid_from_date | text | NOT NULL |  |
 | east | double |  |  |
 | north | double |  |  |
@@ -189,7 +189,7 @@ Stratigraphy information from drillings
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
-| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
 | stratid | integer | PK, NOT NULL | Stratigraphy layer ID for the OBSID |
 | depthtop | double |  | Top of the layer in m from ground surface |
 | depthbot | double |  | Bottom of the layer in m from ground surface |
@@ -206,7 +206,7 @@ Raw data from TEM2Go Inversion Models
 | Column | Type | Constraints | Description |
 |---|---|---|---|
 | id | integer | PK |  |
-| obsid | text | NOT NULL, FK → obs_lines.obsid (ON DELETE CASCADE) | Obsid linked to obs_lines.obsid |
+| obsid | text | NOT NULL, FK → obs_lines.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_lines.obsid |
 | inversion_name | text | NOT NULL | Name of the model |
 | length | double | NOT NULL | Length along line |
 | elevation | double |  | Elevation (masl) for top layer |
@@ -224,7 +224,7 @@ Raw data from VLF measurements
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
-| obsid | text | PK, NOT NULL, FK → obs_lines.obsid (ON DELETE CASCADE) | Obsid linked to obs_lines.obsid |
+| obsid | text | PK, NOT NULL, FK → obs_lines.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_lines.obsid |
 | length | double | PK, NOT NULL | Length along line |
 | real_comp | double |  | Raw data real component (in-phase(%)) |
 | imag_comp | double |  | Raw data imaginary component |
@@ -236,7 +236,7 @@ Water flow
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
-| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
 | instrumentid | text | PK, NOT NULL | Instrument Id |
 | flowtype | text | PK, NOT NULL, FK → zz_flowtype.type | Flowtype must correspond to type in flowtypes |
 | date_time | text | PK, NOT NULL | Date and Time for the observation |
@@ -252,7 +252,7 @@ Manual water level measurements
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
-| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
 | date_time | text | PK, NOT NULL | Date and Time for the observation |
 | meas | double |  | Distance from measuring point to water level |
 | h_toc | double |  | Elevation (masl) for the measuring point at the particular date_time (measuring point elevation may vary by time) |
@@ -267,7 +267,7 @@ Automatic water level readings
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
-| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
 | date_time | text | PK, NOT NULL | Date and Time for the observation |
 | head_cm | double |  | Pressure (cm water column) on pressure transducer |
 | temp_degc | double |  | Temperature degrees C |
@@ -286,7 +286,7 @@ Logger deployment series. Groups rows in w_levels_logger (and w_qual_logger in a
 | Column | Type | Constraints | Description |
 |---|---|---|---|
 | id | integer | PK |  |
-| obsid | text | NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| obsid | text | NOT NULL, FK → obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
 | source | text |  | Free-text provenance (moved from w_levels_logger.source). Not a uniqueness key - different series may reuse the same source text. |
 | instrument | text |  | Optional instrument description or serial |
 | description | text |  | Short description, e.g. filename or logger position |
@@ -298,7 +298,7 @@ Water quality from field measurements
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
-| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
 | staff | text |  | Field staff |
 | date_time | text | PK, NOT NULL | Date and Time for the observation |
 | instrument | text |  | Instrument ID |
@@ -317,7 +317,7 @@ Water quality from laboratory analysis
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
-| obsid | text | NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| obsid | text | NOT NULL, FK → obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
 | depth | double |  | Depth (m below h_gs) from where sample is taken |
 | report | text | PK, NOT NULL | Report no from laboratory |
 | project | text |  | Project number |
@@ -336,7 +336,7 @@ Water quality from logger measurements
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|
-| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) |  |
+| obsid | text | PK, NOT NULL, FK → obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) |  |
 | date_time | text | PK, NOT NULL |  |
 | instrument | text | PK |  |
 | parameter | text | PK, NOT NULL |  |
@@ -381,7 +381,7 @@ Assign obsids automatically during interlab4 import
 |---|---|---|---|
 | specifik_provplats | text | PK, NOT NULL | The attribute Specifik Provplats from interlab4 file format. |
 | provplatsnamn | text | PK, NOT NULL | The attribute Provplatsnamn from interlab4 file format. |
-| obsid | text | NOT NULL, FK → obs_points.obsid (ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
+| obsid | text | NOT NULL, FK → obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE) | Obsid linked to obs_points.obsid |
 
 ## zz_meteoparam
 

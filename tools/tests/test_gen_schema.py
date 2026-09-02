@@ -41,6 +41,22 @@ primary_key text --The primary key order number
     assert "UNIQUE" not in info["about_db"]
 
 
+def test_describe_table_reports_on_update_action():
+    conn = sqlite3.connect(":memory:")
+    conn.executescript("""
+        CREATE TABLE obs_points(obsid text PRIMARY KEY);
+        CREATE TABLE w_levels(obsid text NOT NULL,
+          FOREIGN KEY(obsid) REFERENCES obs_points(obsid) ON UPDATE CASCADE ON DELETE CASCADE);
+        CREATE TABLE w_logger_series(id INTEGER PRIMARY KEY);
+        CREATE TABLE w_levels_logger(series_id integer,
+          FOREIGN KEY(series_id) REFERENCES w_logger_series(id) ON DELETE CASCADE);
+    """)
+    assert gs.describe_table(conn, "w_levels")[0][2] == (
+        "NOT NULL, FK \u2192 obs_points.obsid (ON UPDATE CASCADE, ON DELETE CASCADE)")
+    assert gs.describe_table(conn, "w_levels_logger")[0][2] == (
+        "FK \u2192 w_logger_series.id (ON DELETE CASCADE)")
+
+
 def test_unique_indexes_reports_inline_table_constraint_columns():
     conn = sqlite3.connect(":memory:")
     conn.executescript("""

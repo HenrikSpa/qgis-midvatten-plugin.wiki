@@ -45,8 +45,10 @@ def parse_column_comments(sql_text: str) -> dict[str, dict[str, str]]:
 
 def describe_table(conn: sqlite3.Connection, name: str) -> list[tuple[str, str, str]]:
     fks = {}
-    for (_id, _seq, table, frm, to, _u, on_delete, _m) in conn.execute(f"PRAGMA foreign_key_list('{name}')"):
-        extra = f" (ON DELETE {on_delete})" if on_delete and on_delete != "NO ACTION" else ""
+    for (_id, _seq, table, frm, to, on_update, on_delete, _m) in conn.execute(f"PRAGMA foreign_key_list('{name}')"):
+        actions = [f"ON {kind} {action}" for kind, action in (("UPDATE", on_update), ("DELETE", on_delete))
+                   if action and action != "NO ACTION"]
+        extra = f" ({', '.join(actions)})" if actions else ""
         fks[frm] = f"FK → {table}.{to}{extra}"
     rows = []
     for (_cid, col, ctype, notnull, _default, pk) in conn.execute(f"PRAGMA table_info('{name}')"):
