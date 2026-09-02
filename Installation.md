@@ -34,7 +34,7 @@ If you would rather not use qpip, install the same packages with the Python QGIS
 - **Debian/Ubuntu**: `apt install python3-numpy python3-pandas python3-matplotlib`.
 - **macOS (QGIS.app)**: `/Applications/QGIS.app/Contents/MacOS/bin/python3 -m pip install numpy pandas matplotlib`.
 
-Add `psycopg2` to any of these only if you connect to PostgreSQL/PostGIS.
+Add psycopg2 to any of these only if you connect to PostgreSQL/PostGIS. On Linux use `pip install psycopg2-binary`, not `pip install psycopg2` — the `-binary` package ships prebuilt wheels and so needs no compiler or PostgreSQL development headers. On Windows, skip pip entirely: the OSGeo4W installer provides psycopg2 as a package you can select there.
 
 ## Install from the plugin repository
 

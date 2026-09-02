@@ -313,6 +313,7 @@ Below the tabs:
 |---|---|---|
 | **Discontinuous plot if time step > days** | Break the line where consecutive readings are further apart than this many days, so gaps in a series read as gaps. `0` never breaks | `0.00` |
 | **Plot chart** | Draw all three tabs into the chart | — |
+| **Redraw** | Reload the selected style file and redraw the existing chart without re-querying the database. Use it after changing a style, or after editing the figure with matplotlib's own *Edit curves lines and axes parameters* dialog, which leaves the axes and labels needing a redraw. It does nothing until you have pressed **Plot chart** once | — |
 | **Save as csv** | Write the data behind the current chart to a CSV file | — |
 
 The **Settings** tab of the window holds the appearance settings:

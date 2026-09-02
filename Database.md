@@ -27,7 +27,7 @@ Related pages: [[Database-tables]] for every column, [[Database-views]] for the 
 
 This release creates and expects schema version **1.11.1**. The version is defined in `definitions/db_defs.py`; the plugin warns in the message bar when it opens a database older than that. To bring an existing database up to date, see [Upgrading a 1.x database](Installation#upgrading-a-1x-database).
 
-| Version | Change |
+| Schema version | Change |
 |---|---|
 | 1.9.0 | `tem_data` added. `w_qual_logger`, `s_qual_lab` and `spatial_history` became regular tables in every new database instead of optional extras. |
 | 1.10.0 | `w_logger_series` added; `w_levels_logger` gained `series_id` and `created_at` and lost `source`, which moved to the series row. `s_qual_lab` promoted to a standard schema table. |

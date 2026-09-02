@@ -139,7 +139,7 @@ None — this action takes no dialog.
 ---
 
 ### Load default db-layers to qgis
-*Menu:* Midvatten ▸ Database management ▸ Load default db-layers to qgis · *Toolbar:* no · *Requires:* a database selected in Settings
+*Menu:* Midvatten ▸ Database management ▸ Load default db-layers to qgis, and also directly on the top-level **Midvatten** menu · *Toolbar:* no · *Requires:* a database selected in Settings
 
 **What it does.** Adds a **Midvatten_OBS_DB** group to the QGIS layer panel with the standard set of observation layers, applies each layer's default style, and — if `obs_points` and `screen` are both loaded — registers a `Screens` relation between them so the `obs_points` attribute form gains a **Screens** tab showing that point's filter/screen intervals. Running the tool again refreshes the group.
 
