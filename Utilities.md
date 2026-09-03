@@ -75,6 +75,10 @@ None — this action takes no dialog.
 
    ![Stratigraphy symbology dialog](images/2.0.0/utils_strat_symbology_dialog.png)
 
+   ![Stratigraphy symbology (bars) on the map](images/2.0.0/utils_strat_symbology_map.png)
+
+   Once applied, the symbology draws as coloured bars beside each observation point, showing the stratigraphy layers at that location.
+
 2. Check **Rings**, **Bars** and/or **Static bars** for the styles you want; each is its own checkable group, so you can produce any combination.
 3. For **Bars** and **Static bars**, set **Width factor** and **Height factor** to scale the drawn bar relative to its default size.
 4. Check **Apply selected obsids as filter** to restrict the new layers to the observation points currently selected in the map, instead of the whole database.

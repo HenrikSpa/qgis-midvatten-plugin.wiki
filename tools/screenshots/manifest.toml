@@ -253,6 +253,11 @@ scene = "db_utils"
 pages = ["Utilities"]
 caption = "Layers panel after loading data tables"
 
+[utils_strat_symbology_map]
+scene = "strat_symbology_map"
+pages = ["Utilities"]
+caption = "Stratigraphy symbology (bars) on the map"
+
 [home_feature_collage]
 scene = "collage"
 pages = ["Home"]

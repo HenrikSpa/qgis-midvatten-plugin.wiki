@@ -21,8 +21,9 @@ TILES = [
     ("edit_loggereditor_overview", "Logger data editor", 1100, 380, 480),
     ("reports_drill_report", "Drill and water quality reports", 680, 640, 400),
     ("import_logger_dialog", "Logger, CSV, Interlab4 and FieldLogger imports", 1100, 680, 480),
+    ("utils_strat_symbology_map", "Stratigraphy symbology on the map", 20, 800, 640),
 ]
-CANVAS = (1600, 900)
+CANVAS = (1600, 1150)
 
 
 def compose(out_dir: Path) -> Path:
@@ -58,7 +59,15 @@ def compose(out_dir: Path) -> Path:
                      "Midvatten plugin 2.0.0 - fictional tutorial data")
     painter.end()
     path = out_dir / "home_feature_collage.png"
-    if not canvas.save(str(path)):
+    # Downscale slightly (truecolor, no palette quantization -- avoids the
+    # visible dithering an Indexed8 conversion would add to the DEM
+    # tile's smooth grayscale gradient) to keep the PNG under the wiki's
+    # size budget; "PNG", 0 asks Qt's writer for maximum zlib compression.
+    scaled = canvas.scaled(
+        round(CANVAS[0] * 0.75), round(CANVAS[1] * 0.75),
+        Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.FastTransformation,
+    )
+    if not scaled.save(str(path), "PNG", 0):
         raise RuntimeError(f"could not save {path}")
     return path
 
