@@ -252,3 +252,8 @@ caption = "Layers panel after loading data domain tables"
 scene = "db_utils"
 pages = ["Utilities"]
 caption = "Layers panel after loading data tables"
+
+[home_feature_collage]
+scene = "collage"
+pages = ["Home"]
+caption = "Some of the features: map, time series, Piper, section, stratigraphy, logger editor, reports"

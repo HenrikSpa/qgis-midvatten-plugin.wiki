@@ -2,6 +2,8 @@ Midvatten turns QGIS into an interface for editing and viewing hydrogeological o
 
 Installed, the plugin adds a Midvatten menu and toolbar to the QGIS main window:
 
+![Some of the features: map, time series, Piper, section, stratigraphy, logger editor, reports](images/2.0.0/home_feature_collage.png)
+
 ![QGIS with the Midvatten menu and toolbar](images/2.0.0/home_main_window.png)
 
 Every feature is reached from that menu, grouped into one submenu per task:

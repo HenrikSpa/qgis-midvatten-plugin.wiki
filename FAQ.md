@@ -32,6 +32,10 @@ Status and no-selection outcomes — for example "Select at least one object in 
 
 A banner and red period markers show where duplicate timestamps remain in the selected obsid's data. Use **Resolve duplicate timestamps** to bulk-remove redundant copies within the selected period; duplicates no longer crash Save, and all changes are undoable.
 
+### The section plot lists no DEM
+
+The raster list in the section plot only shows single-band rasters in the **same CRS as the section line layer**. A DEM in another CRS is left out, and the message bar reports *"One or more layers were omitted due to unfulfilled requirements, see log message panel."* with the reason per layer in the log panel. Reproject the DEM to the line layer's CRS, or use a line layer in the DEM's CRS — see [Section plot](Plots#section-plot).
+
 ### Section plot shows no screens
 
 The screen overlay needs matching rows in the `screen` table for the obsid (with `diam_inner`/`diam_outer`), and a style row in `zz_screen_plots` to control how it is drawn. See [[Database-tables]].

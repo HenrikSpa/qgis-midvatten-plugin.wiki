@@ -177,7 +177,7 @@ You can also run it with no line at all: select points in a point layer only, an
 
 | Control | Meaning | Default |
 |---|---|---|
-| *(raster list)* | Select the single-band float rasters to sample along the line. They must be loaded and visible in the QGIS project. Select more than one to draw, for example, both a ground surface and a bedrock surface | none |
+| *(raster list)* | Select the single-band float rasters to sample along the line. They must be loaded in the QGIS project **and have the same CRS as the section line layer** — rasters in another CRS are not listed (see the notes below). Select more than one to draw, for example, both a ground surface and a bedrock surface | none |
 | **Sampling distance (m)** | Node spacing of the sampled DEM line. `1` gives a node every metre; `0` picks a resolution automatically | `0.0` |
 | **Graded coloration** | Fill below each DEM line with a colour gradient. Colours come from a polygon layer named after the raster with `_secplotcolor` appended (for example `groundsurface` and `groundsurface_secplotcolor`), whose categorised symbology supplies the fill colours and the legend labels | checked |
 | **Depth (m)** | How far below the raster the gradient reaches | `2.0` |
@@ -266,6 +266,7 @@ The figure carries the usual matplotlib navigation toolbar plus two Midvatten bu
 **Notes and messages.**
 
 - The tool refuses to run without an active layer (*"You must select at least one layer and one feature!"*), with a non-vector active layer (*"You must activate the vector line layer that defines the section."*) and with more than one line selected (*"You must select only one line feature that defines the section"*).
+- **No DEM in the raster list?** The list only offers single-band rasters whose CRS is identical to the section line layer's CRS; everything else is left out. The most common cause is a DEM in one CRS and the line layer in another (for example a DEM in EPSG:3006 and a line layer in EPSG:4326). When that happens the message bar says *"One or more layers were omitted due to unfulfilled requirements, see log message panel."* and the log panel names each layer: *Sectionplot: Layer "<name>" omitted due to wrong CRS ("<line CRS>" is required, was "<raster CRS>".* — or *omitted due to more than one layer band* for multi-band rasters. Reproject the DEM to the line layer's CRS (or use a line layer in the DEM's CRS), then open the section plot again.
 - If `obs_points` is in edit mode the section is drawn without boreholes: *"Layer obs_points is in editing mode! Plotting without observations!"*
 - The settings panel can be floated out of the dock; it then becomes a window titled **Sectionplot settings**.
 - Profile line layers without an `obsid` column are supported — the line just contributes its geometry, and TEM data, profile images and seismic data (which are all keyed on `obs_lines.obsid`) are skipped.
