@@ -22,6 +22,15 @@ Use `python3`, not `python`. When diagnosing failures, run tests in this order: 
 
 Mark each test `@pytest.mark.spatialite` or `@pytest.mark.postgis`.
 
+The unit tests instantiate dialogs against a dummy `iface` and cannot see layout, docking, menus, the message bar or modal flows. For that the plugin repository has its own GUI test harness at `test/gui/run_gui_tests.py`, which drives a real QGIS with the plugin loaded — Qt6 inside the `midvatten-docs:4.2.2` Docker image by default, or `--host` to use the host's own Qt5 QGIS under Xvfb with a throwaway profile. Modes such as `--mode coverage` decide which pass to run:
+
+```
+python3 test/gui/run_gui_tests.py --mode coverage           # Qt6 / Docker
+python3 test/gui/run_gui_tests.py --mode coverage --host    # Qt5 / host QGIS
+```
+
+It is built on the same runner-and-scenes mechanism as this wiki's screenshot pipeline (see [Docs pipeline (this wiki)](#docs-pipeline-this-wiki) below) — the plugin is read-only and the tutorial database is copied to a writable directory before it is opened. The mechanism and its pitfalls are written up in the plugin's `docs/GUI_AUTOMATION.md`.
+
 ## Style
 
 - PEP 8 via `ruff check --fix .` and `ruff format .` after any Python change.
