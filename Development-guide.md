@@ -132,6 +132,16 @@ Pure stdlib, runs on the host, exits 1 on any problem. It checks: internal cross
 
 Run it before every commit and fix every problem it reports for the page(s) you touched.
 
+## Previewing the wiki before you push
+
+GitHub renders a wiki only from its `master` branch, so there is no draft mode. To see the working tree rendered:
+
+```
+python3 tools/preview.py
+```
+
+This serves the repository on `http://127.0.0.1:8765` and opens `tools/preview/index.html` in your browser, which renders the pages client-side the way GitHub does: double-bracket wiki links, relative image paths, the sidebar, the footer, heading anchors and Mermaid diagrams. Navigate with the sidebar or by hash (`#Import-data#import-logger-data-diveroffice--levelogger--hobo`); edit a page and reload. It needs internet access for the two rendering libraries. Stop it with Ctrl+C.
+
 ## Qt6 test run
 
 ```
