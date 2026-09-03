@@ -10,7 +10,7 @@ Pick the exporter by what you want to end up with:
 
 **Selection decides the scope.** The first two exporters read the features selected in `obs_points` and `obs_lines` at the moment you pick the menu entry. With a selection, only those observation points and lines — and the observations belonging to them — are exported. With nothing selected, everything is exported. Data domain tables (the `zz_*` tables) are always exported in full, because the exported data would otherwise reference values that are not there.
 
-Every example below uses the [[tutorial dataset|tutorial_data/README]].
+Every example below uses the [[tutorial dataset|Tutorial-dataset]].
 
 ---
 

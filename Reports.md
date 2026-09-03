@@ -7,7 +7,7 @@ Midvatten has four report tools, all under **Midvatten ▸ Reports**. Each one w
 | One table per observation point, one column per sampling date, one row per parameter | [Water quality table](#water-quality-table) |
 | A compact water quality table across many points, with aggregation and a chosen layout | [Compact water quality reports](#compact-water-quality-reports) |
 
-Every example below uses the [[tutorial dataset|tutorial_data/README]]; the tables the reports read are described in [[Database-tables]].
+Every example below uses the [[tutorial dataset|Tutorial-dataset]]; the tables the reports read are described in [[Database-tables]].
 
 > **Changed in 2.0.0:** every text value written into a report is HTML-escaped, so data containing `<`, `>`, `&` or quotes can no longer break the page or inject markup. The one deliberate exception is `obs_points.com_html`, which the schema defines as rich text in HTML and which is therefore still written through as markup. Reports are also written to a fresh private temporary folder per run instead of a fixed shared path, and the folder is swept when QGIS exits.
 

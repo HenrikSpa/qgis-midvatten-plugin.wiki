@@ -1,4 +1,4 @@
-This tutorial builds a small Midvatten project from scratch using the [[tutorial dataset|tutorial_data/README]] — download the zip linked there and unpack it somewhere convenient before starting. Each part below ends with what you should see; if something looks different, back up and re-check the previous step.
+This tutorial builds a small Midvatten project from scratch using the [[tutorial dataset|Tutorial-dataset]] — download the zip linked there and unpack it somewhere convenient before starting. Each part below ends with what you should see; if something looks different, back up and re-check the previous step.
 
 ![The Midvatten menu](images/2.0.0/home_midvatten_menu.png)
 

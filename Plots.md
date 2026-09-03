@@ -9,7 +9,7 @@ Midvatten has six plotting tools, all under **Midvatten ▸ Plots** and all on t
 | Build your own chart from any table and column, with filters, styles and templates | [Custom plots](#custom-plots) |
 | Classify water types from major ion chemistry | [Piper diagram](#piper-diagram) |
 
-Every example below uses the [[tutorial dataset|tutorial_data/README]]. The colours and patterns the stratigraphy and section plots draw come from the data domain tables `zz_stratigraphy_plots`, `zz_capacity_plots` and `zz_screen_plots` — see [[Data-domains]].
+Every example below uses the [[tutorial dataset|Tutorial-dataset]]. The colours and patterns the stratigraphy and section plots draw come from the data domain tables `zz_stratigraphy_plots`, `zz_capacity_plots` and `zz_screen_plots` — see [[Data-domains]].
 
 Reports (drill reports and water quality tables) live on their own page: [[Reports]].
 

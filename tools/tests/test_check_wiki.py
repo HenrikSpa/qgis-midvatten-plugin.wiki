@@ -37,10 +37,23 @@ def test_links_reports_missing_page_and_image(tmp_path):
 
 def test_links_accepts_pipe_and_anchor_forms(tmp_path):
     root = make_wiki(tmp_path, {
-        "Home.md": "[[Text|Import-data]] [txt](Import-data#general-csv) [[tutorial_data/README]]",
-        "Import-data.md": "x", "tutorial_data/README.md": "x",
+        "Home.md": "[[Text|Import-data]] [txt](Import-data#general-csv)",
+        "Import-data.md": "x",
     })
     assert cw.check_links(root, cw.find_pages(root)) == []
+
+
+def test_links_flags_subdirectory_wiki_page(tmp_path):
+    # GitHub renders only top-level Markdown as wiki pages, so a [[..]] link into
+    # a subdirectory shows empty even though the file exists on disk.
+    root = make_wiki(tmp_path, {
+        "Home.md": "[[dataset|tutorial_data/README]] ![img](images/2.0.0/a.png)",
+        "tutorial_data/README.md": "x", "images/2.0.0/a.png": "",
+    })
+    problems = cw.check_links(root, cw.find_pages(root))
+    assert any("subdirectory" in p and "tutorial_data/README" in p for p in problems)
+    # a subdirectory path in an image/file link is still fine
+    assert not any("images/2.0.0/a.png" in p for p in problems)
 
 
 def test_tokens_flags_forbidden_strings_outside_legacy(tmp_path):

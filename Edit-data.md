@@ -6,7 +6,7 @@ Midvatten has three tools that change data already in the database, all under **
 | Turn a logger's pressure readings into water levels, fix a drifting or wrongly placed logger series, delete bad periods, or organise readings into logger series | [Edit water level logger data](#edit-water-level-logger-data) |
 | Turn readings of accumulated volume into average flow | [Calculate Aveflow from Accvol](#calculate-aveflow-from-accvol) |
 
-Every example below uses the [[tutorial dataset|tutorial_data/README]]; the tables they write are described in [[Database-tables]].
+Every example below uses the [[tutorial dataset|Tutorial-dataset]]; the tables they write are described in [[Database-tables]].
 
 ---
 

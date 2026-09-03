@@ -118,6 +118,12 @@ def check_links(root: Path, pages: list[Path]) -> list[str]:
             target = m.group(2) or m.group(1)
             if not _page_exists(root, target):
                 problems.append(f"{rel}: wiki link to missing page '{target}'")
+                continue
+            name = target.split("#", 1)[0].strip()
+            if name and not name.startswith(("http://", "https://", "mailto:")) and "/" in name:
+                problems.append(
+                    f"{rel}: wiki link '{target}' points into a subdirectory; "
+                    f"GitHub renders only top-level pages, so it shows empty")
         for m in MDLINK.finditer(text):
             target = m.group(1)
             if target.startswith(("http://", "https://", "mailto:", "#")):

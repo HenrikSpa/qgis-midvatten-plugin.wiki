@@ -10,7 +10,7 @@ Every feature is reached from that menu, grouped into one submenu per task:
 
 ![The Midvatten menu](images/2.0.0/home_midvatten_menu.png)
 
-Start with [[Installation]], then [[Getting-started]], which builds a project from scratch around the small fictional site of the [[tutorial dataset|tutorial_data/README]] shown below. The how-to pages listed further down cover each part of the menu in detail.
+Start with [[Installation]], then [[Getting-started]], which builds a project from scratch around the small fictional site of the [[tutorial dataset|Tutorial-dataset]] shown below. The how-to pages listed further down cover each part of the menu in detail.
 
 ![Tutorial site](images/2.0.0/home_tutorial_map.png)
 

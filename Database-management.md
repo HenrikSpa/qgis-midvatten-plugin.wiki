@@ -9,7 +9,7 @@ Midvatten has six database-management tools, all under **Midvatten ▸ Database 
 | Load the standard set of observation-data layers into the QGIS project | [Load default db-layers to qgis](#load-default-db-layers-to-qgis) |
 | Fix an attribute table that stops at 100 rows in a SpatiaLite layer | [Fix 100-row attribute-table cap (refresh SpatiaLite layer statistics)](#fix-100-row-attribute-table-cap-refresh-spatialite-layer-statistics) |
 
-Every example below uses the [[tutorial dataset|tutorial_data/README]]; the tables these tools create are described in [[Database-tables]].
+Every example below uses the [[tutorial dataset|Tutorial-dataset]]; the tables these tools create are described in [[Database-tables]].
 
 ---
 

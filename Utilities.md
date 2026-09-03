@@ -12,7 +12,7 @@ Midvatten has nine utility tools, mostly under **Midvatten ▸ Utilities**; **Ab
 | Clear the plugin's stored Settings-dock choices | [Reset settings](#reset-settings) |
 | See the plugin version and metadata | [About](#about) |
 
-Every example below uses the [[tutorial dataset|tutorial_data/README]]; the tables these tools read are described in [[Database-tables]].
+Every example below uses the [[tutorial dataset|Tutorial-dataset]]; the tables these tools read are described in [[Database-tables]].
 
 ---
 

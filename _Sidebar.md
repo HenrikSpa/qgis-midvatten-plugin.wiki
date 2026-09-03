@@ -76,7 +76,7 @@
 * [[Database-views]]
 * [[Database-constraints]]
 * [[Data-domains]]
-* [[Tutorial-dataset|tutorial_data/README]]
+* [[Tutorial-dataset]]
 
 **Project**
 * [[Release-notes]]

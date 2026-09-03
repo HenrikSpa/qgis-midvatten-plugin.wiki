@@ -9,7 +9,7 @@ Pick the importer by where the data comes from:
 | A laboratory report in Interlab 4 format | [Import w quality from lab data using interlab4 format](#import-w-quality-from-lab-data-using-interlab4-format) |
 | A measurement export from the FieldLogger or FieldForm app | [Import data using FieldLogger format](#import-data-using-fieldlogger-format) |
 
-Every example below uses the [[tutorial dataset|tutorial_data/README]].
+Every example below uses the [[tutorial dataset|Tutorial-dataset]].
 
 **Observation points come first.** Every data table has a foreign key on `obsid` pointing at `obs_points` (or, for `obs_lines`-based geophysics, at `obs_lines`), so import your observation points before anything else. When you import a table whose `obsid` values are not yet in `obs_points`, the plugin asks about each missing value with an **Ignore** / **Ok** / **Skip** / **Cancel** question: *Ok* re-checks the value you typed against the database, *Ignore* takes the value as it stands, *Skip* drops those rows, *Cancel* aborts the import.
 
