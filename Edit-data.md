@@ -59,6 +59,17 @@ The `h_toc` value is copied into each row on purpose: if the casing is later cut
 
 The window is titled **Edit water level logger (w_levels_logger) data**, with a ` *` appended while there are unsaved changes. It is a persistent window: picking the menu entry again raises the one you already have open.
 
+#### Quick guide: the everyday workflow
+
+Four steps cover the routine case — a logger you have calibrated before that has just received new readings. Everything else on this page is for the remaining situations.
+
+1. **Pick the obsid** in the **Obsid** combo box. The editor loads the series and prepares the period for you: **From** is set to one millisecond after the last reading that already has a `level_masl`, **To** to `2099-12-31 23:59:59`, and **Elevation** to the logger position implied by that last calculated reading. Only the new, uncalculated readings are inside the period; the already-calibrated part is untouched by what follows.
+2. **Press Calculate** on the **Adjust level** tab. The new readings get `level_masl = Elevation + head_cm / 100`, continuing the series at the previous logger position.
+3. **Adjust the new part** so it agrees with the manual measurements (the blue circles): press **Fit to measurements (auto)** to let the editor compute and apply the offset, or switch on **move nodes** in the toolbar and drag the new part of the line up or down by eye. Use **← Undo** if a step went wrong.
+4. **Save** — either press **Save**, or pick the next obsid and answer **Save** to *"You have unsaved changes for this logger. Save before switching?"*. Both write the changes to `w_levels_logger`.
+
+When the logger has never been calculated — the obsid is listed as *"(uncalibrated)"* and the info line says *"There is no earlier known position for the logger in %s"* — the editor cannot pre-fill anything: **Elevation** is empty and both dates sit at `2099-12-31 23:59:59`, so **Calculate** changes nothing until you set the period. Set **From** to the first reading (zoom out and press **From current extent**, or use **Select in plot**), type the logger elevation in metres above sea level, and continue from step 2.
+
 #### The window
 
 ![The logger editor with the OW100 logger series loaded](images/2.0.0/edit_loggereditor_overview.png)
