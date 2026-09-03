@@ -39,13 +39,11 @@ Start with [[Installation]], then [[Getting-started]], which builds a project fr
 
 | QGIS | Plugin |
 |---|---|
-| ≥ 3.40, including 4.x (Qt5 or Qt6) | **2.0.0 (experimental)** (this wiki) |
+| ≥ 3.40, including 4.x (Qt5 or Qt6) | **2.0.0** (this wiki) |
 | ≥ 3.34 | 1.8.1 |
 | ≥ 3.22 | 1.7.0 |
 | ≥ 3.16 | 1.6.10 |
 | ≥ 3.4.5 | ≤ 1.6.9 |
-
-> **Experimental flag:** version 2.0.0 is published as an experimental plugin. Tick **Show also Experimental Plugins** in the Plugin Manager's Settings tab to see it — see [Installation](Installation#install-from-the-plugin-repository).
 
 ## Get help
 

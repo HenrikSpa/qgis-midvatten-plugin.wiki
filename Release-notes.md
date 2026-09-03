@@ -1,10 +1,11 @@
 # Release notes
 
-## Version 2.0.0 (experimental)
+## Version 2.0.0
 
-Developed and tested as the 1.9.0 beta series (see `CHANGELOG_HISTORY` in the repository); published as 2.0.0 and marked experimental because the frontend, backend and database schema changed enough to break third-party code built on 1.x. Version 2.1 is planned to drop the experimental flag.
+This release was developed and tested as the 1.9.0 beta series and is published as 2.0.0. The major version bump reflects that the frontend, the backend and the database schema changed enough to break third-party code built on 1.x. For detailed per-beta changes see CHANGELOG_HISTORY.
 
 - Qt6: The plugin now runs on both Qt5 and Qt6 builds of QGIS.
+- Qt6: The stratigraphy print dialog's legacy Qt5 orientation fallback now uses the scoped QPrinter.Orientation.Landscape spelling (Qt6 removed the unscoped QPrinter.Landscape). Also adopted the shared Qt6 static compatibility guard used across midv plugins.
 - Database: Added w_logger_series table; logger series metadata (source, instrument/serial, description, comment) moved there from w_levels_logger, with rows linked via series_id. Export to SpatiaLite migrates the old source column.
 - Database: Added screen (with diam_inner/diam_outer) and zz_screen_plots tables, plus tem_data and profile_images tables; w_qual_logger, s_qual_lab and spatial_history are regular tables in new databases.
 - Database: Added ON DELETE/UPDATE CASCADE to all obsid foreign keys, and unique indexes on (obsid, date_time) for w_levels_logger, w_levels, w_flow, w_qual_field and meteo.
@@ -26,8 +27,6 @@ Developed and tested as the 1.9.0 beta series (see `CHANGELOG_HISTORY` in the re
 - CustomPlot: Added a style-fix dialog to repair plot templates across matplotlib versions.
 - UX: Many status and "nothing selected" popups moved to the QGIS message bar; errors show a short message with full details in the log panel.
 - Reliability: The plugin loads with SpatiaLite databases even when psycopg2 is not installed; SpatiaLite databases on Windows paths with backslashes open correctly; fixed a stratigraphy plot crash on Windows; fixed a spurious "Database setting was empty" error for new projects.
-
-Detailed beta history: see CHANGELOG_HISTORY in the repository.
 
 ## Version 1.8.1
 

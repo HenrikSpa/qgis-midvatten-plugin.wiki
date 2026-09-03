@@ -39,16 +39,8 @@ psycopg2 is part of QGIS itself; if a custom QGIS build lacks it, install it wit
 ## Install from the plugin repository
 
 1. In QGIS, open **Plugins ▸ Manage and Install Plugins…**
-2. Open the **Settings** tab and tick **Show also Experimental Plugins**. Midvatten 2.0.0 is published as an experimental plugin (see [Why 2.0.0 is marked experimental](#why-200-is-marked-experimental) below), so it is hidden from the plugin list until this is enabled.
-3. Search for **Midvatten** and click **Install Plugin**.
-4. On first start, a `qpip` dialog offers to install `numpy`, `pandas` and `matplotlib` — leave the preselected actions and press **OK**. See [Python packages and the qpip helper](Installation#python-packages-and-the-qpip-helper).
-
-## Why 2.0.0 is marked experimental
-
-Version 2.0.0 changed the frontend, the backend and the database schema enough to break third-party code built against Midvatten 1.x, so it is published with the `experimental` flag while that surface settles. Version 2.1 is planned to drop the flag once it has proven stable.
-
-"Experimental" here is a compatibility label, not a statement about data safety — it does not mean unstable data handling. The database migration paths from 1.x are documented and supported; see [Upgrading a 1.x database](#upgrading-a-1x-database) below.
-
+2. Search for **Midvatten** and click **Install Plugin**.
+3. On first start, a `qpip` dialog offers to install `numpy`, `pandas` and `matplotlib` — leave the preselected actions and press **OK**. See [Python packages and the qpip helper](Installation#python-packages-and-the-qpip-helper).
 
 ## Install from zip
 
