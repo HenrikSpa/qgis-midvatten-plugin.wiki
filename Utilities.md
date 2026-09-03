@@ -52,7 +52,7 @@ None — this action takes no dialog.
 
    ![Layers panel after loading data tables](images/2.0.0/utils_data_tables_layers.png)
 
-`w_qual_logger`, `spatial_history` and `tem_data` only appear if the database has them — see [Add non-essential data tables](Database-management#add-non-essential-data-tables) for databases created before 2.0.0.
+`w_qual_logger`, `spatial_history` and `tem_data` exist in every database created with 2.0.0. A database created by Midvatten 1.x gets them through the one-time migration described on [[Upgrading a 1.x database|Upgrading-a-1.x-database]]; until that has been run they are missing and do not appear here.
 
 **Options**
 

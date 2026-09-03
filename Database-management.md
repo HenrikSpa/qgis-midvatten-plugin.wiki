@@ -1,4 +1,4 @@
-Midvatten has seven database-management tools, all under **Midvatten ▸ Database management**. Use them to create a project database, keep it healthy, and load the default set of QGIS layers from it.
+Midvatten has six database-management tools, all under **Midvatten ▸ Database management**. Use them to create a project database, keep it healthy, and load the default set of QGIS layers from it.
 
 | You want to | Use |
 |---|---|
@@ -6,7 +6,6 @@ Midvatten has seven database-management tools, all under **Midvatten ▸ Databas
 | Populate an existing PostgreSQL/PostGIS database with the Midvatten schema | [Make selected PostgreSQL database into a Midvatten project database](#make-selected-postgresql-database-into-a-midvatten-project-database) |
 | Defragment the database and reclaim disk space after imports or deletes | [Vacuum the database](#vacuum-the-database) |
 | Make a dated zip copy of a SpatiaLite database file | [Backup the database](#backup-the-database) |
-| Add legacy tables (`w_qual_logger`, `spatial_history`, `tem_data`) to a database created before 2.0.0 | [Add non-essential data tables](#add-non-essential-data-tables) |
 | Load the standard set of observation-data layers into the QGIS project | [Load default db-layers to qgis](#load-default-db-layers-to-qgis) |
 | Fix an attribute table that stops at 100 rows in a SpatiaLite layer | [Fix 100-row attribute-table cap (refresh SpatiaLite layer statistics)](#fix-100-row-attribute-table-cap-refresh-spatialite-layer-statistics) |
 
@@ -115,26 +114,6 @@ None — this action takes no dialog.
 **Notes and messages.** SpatiaLite backup confirms with *"Database backup was written to %s "* (the path is filled in). Running it against a PostgreSQL/PostGIS database instead shows *"Backup of PostGIS database not supported yet!"* and writes nothing.
 
 **Data written.** SpatiaLite: a new `.zip` file next to the database. PostgreSQL/PostGIS: none.
-
----
-
-### Add non-essential data tables
-*Menu:* Midvatten ▸ Database management ▸ Add non-essential data tables · *Toolbar:* no · *Requires:* a database selected in Settings
-
-**What it does.** Adds `w_qual_logger`, `spatial_history` and `tem_data` to a database that was created before 2.0.0 and therefore does not already have them. Databases created with [Create a new Midvatten project database](#create-a-new-midvatten-project-database) or [Make selected PostgreSQL database into a Midvatten project database](#make-selected-postgresql-database-into-a-midvatten-project-database) on 2.0.0 already have these tables, so running this tool on them is a harmless no-op backfill.
-
-**Steps**
-
-1. **Midvatten ▸ Database management ▸ Add non-essential data tables**.
-2. Load the new tables into the project with [Load data tables to qgis](Utilities#load-data-tables-to-qgis) once the message bar confirms.
-
-**Options**
-
-None — this action takes no dialog.
-
-**Notes and messages.** Confirms with *"Tables added. Load tables using Midvatten>Utilities>Load data tables to qgis."*
-
-**Data written.** `w_qual_logger`, `spatial_history`, `tem_data` (see [[Database-tables]]).
 
 ---
 

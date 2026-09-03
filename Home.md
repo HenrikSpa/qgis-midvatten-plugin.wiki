@@ -23,7 +23,7 @@ Start with [[Installation]], then [[Getting-started]], which builds a project fr
 | [[Edit-data]] | Calculate w level from manual measurements · Edit water level logger data · Calculate Aveflow from Accvol |
 | [[Plots]] | Time series plot · Scatter plot · Stratigraphy plot · Section plot · Custom plots · Piper diagram |
 | [[Reports]] | General drill report · Custom drill report · Water quality table · Compact water quality reports |
-| [[Database-management]] | Create a new Midvatten project database · Make selected PostgreSQL database into a Midvatten project database · Vacuum the database · Backup the database · Add non-essential data tables · Load default db-layers to qgis · Fix 100-row attribute-table cap (refresh SpatiaLite layer statistics) |
+| [[Database-management]] | Create a new Midvatten project database · Make selected PostgreSQL database into a Midvatten project database · Vacuum the database · Backup the database · Load default db-layers to qgis · Fix 100-row attribute-table cap (refresh SpatiaLite layer statistics) |
 | [[Utilities]] | Load data domain tables to qgis · Load data tables to qgis · Load stratigraphy symbology to qgis · Prepare 3D-data for Qgis2threejs plugin · Calculate database table row · List of values from selected features · Add obs_points/obs_lines view |
 
 ## What's new in 2.0.0

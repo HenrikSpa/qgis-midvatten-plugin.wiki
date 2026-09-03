@@ -24,7 +24,6 @@
 | Database management | Make selected PostgreSQL database into a Midvatten project database | new_postgis_db | no |  |
 | Database management | Vacuum the database | vacuum_db | no | db |
 | Database management | Backup the database | zip_db | no | db |
-| Database management | Add non-essential data tables | add_non_essential_tables | no | db |
 | Utilities | Load data domain tables to qgis | load_data_domains | no | db |
 | Utilities | Load data tables to qgis | load_data_tables | no | db |
 | Utilities | Load stratigraphy symbology to qgis | load_strat_symbology | yes | db |

@@ -47,7 +47,6 @@
   * [Make selected PostgreSQL database into a Midvatten project database](Database-management#make-selected-postgresql-database-into-a-midvatten-project-database)
   * [Vacuum the database](Database-management#vacuum-the-database)
   * [Backup the database](Database-management#backup-the-database)
-  * [Add non-essential data tables](Database-management#add-non-essential-data-tables)
   * [Load default db-layers to qgis](Database-management#load-default-db-layers-to-qgis)
   * [Fix 100-row attribute-table cap](Database-management#fix-100-row-attribute-table-cap-refresh-spatialite-layer-statistics)
   * [Upgrading a 1.x database](Database-management#upgrading-a-1x-database)
