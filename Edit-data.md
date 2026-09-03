@@ -68,7 +68,7 @@ Four steps cover the routine case — a logger you have calibrated before that h
 3. **Adjust the new part** so it agrees with the manual measurements (the blue circles): press **Fit to measurements (auto)** to let the editor compute and apply the offset, or switch on **move nodes** in the toolbar and drag the new part of the line up or down by eye. Use **← Undo** if a step went wrong.
 4. **Save** — either press **Save**, or pick the next obsid and answer **Save** to *"You have unsaved changes for this logger. Save before switching?"*. Both write the changes to `w_levels_logger`.
 
-When the logger has never been calculated — the obsid is listed as *"(uncalibrated)"* and the info line says *"There is no earlier known position for the logger in %s"* — the editor cannot pre-fill anything: **Elevation** is empty and both dates sit at `2099-12-31 23:59:59`, so **Calculate** changes nothing until you set the period. Set **From** to the first reading (zoom out and press **From current extent**, or use **Select in plot**), type the logger elevation in metres above sea level, and continue from step 2.
+When the logger has never been calculated — the obsid is listed as *"(uncalibrated)"* and the info line says *"There is no earlier known position for the logger in %s"* — there is no previous position to continue from, so **Elevation** is empty and **From** is set just before the first reading instead (with **To** still at `2099-12-31 23:59:59`), so the whole series is in the period. Type the logger elevation in metres above sea level and continue from step 2.
 
 #### The window
 
@@ -89,7 +89,7 @@ Every edit applies to the readings inside **From**–**To**, narrowed further to
 | Control | Meaning | Default |
 |---|---|---|
 | **Obsid** | The observation point to load. Changing it while there are unsaved changes asks *"You have unsaved changes for this logger. Save before switching?"* with **Save** / **Discard** / **Cancel** | none selected |
-| **From** / **To** | The period to edit. **From** is pre-filled one millisecond after the last already-calculated reading, so a new calibration continues where the previous one ended; with no earlier calibration both fields sit at `2099-12-31 23:59:59` and nothing is selected until you move them | see text |
+| **From** / **To** | The period to edit. **From** is pre-filled one millisecond after the last already-calculated reading, so a new calibration continues where the previous one ended; when no reading has a `level_masl` yet, **From** is set one millisecond before the first reading so the whole series is in the period. **To** is always pre-filled with `2099-12-31 23:59:59`. Change either field by typing, or with the helper buttons | see left |
 | **Select in plot** | Click a point in the plot to use its date. One button per field | — |
 | **From current extent** / **To current extent** | Take the date from the left or right edge of the current plot view — pan and zoom, then click | — |
 | **From selection** / **To selection** | Take the earliest (or latest) date of the lines selected in the legend | — |
