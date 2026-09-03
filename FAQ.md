@@ -1,5 +1,9 @@
 # FAQ
 
+### The message bar says my database version is older than 1.11.1
+
+The database was created by Midvatten 1.x and still has the 1.x schema, which 2.0.0 cannot use properly. Migrate it once — export a SpatiaLite database to a new file, or run the PostgreSQL upgrade script — as described on [[Upgrading a 1.x database|Upgrading-a-1.x-database]].
+
 ### The attribute table shows only 100 rows
 
 SpatiaLite caches layer feature counts, and a missing statistics row makes QGIS cap the attribute table at 100. Run **Midvatten ▸ Database management ▸ Fix 100-row attribute-table cap (refresh SpatiaLite layer statistics)**. This applies to SpatiaLite databases only; PostGIS is not affected.

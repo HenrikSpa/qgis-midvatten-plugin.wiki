@@ -183,7 +183,7 @@ None — this action takes no dialog.
 
 ## Upgrading a 1.x database
 
-Moving a Midvatten 1.x database to this release is a one-time migration, not something these database-management tools do on their own. It is documented in [[Installation]] under **Upgrading a 1.x database** — the SpatiaLite path uses [Export to another spatialite database](Export-data#export-to-another-spatialite-database) to write a database on the current schema, and the PostgreSQL path runs `definitions/upgrade_postgresql_ai_test.sql` once as a database owner.
+Moving a Midvatten 1.x database to this release is a one-time migration, and the plugin does not do it for you. SpatiaLite databases are migrated with [Export to another spatialite database](Export-data#export-to-another-spatialite-database), which writes a new file on the current schema, and PostgreSQL/PostGIS databases by running `definitions/upgrade_postgresql_ai_test.sql` once as the database owner — both paths are described step by step on [[Upgrading a 1.x database|Upgrading-a-1.x-database]].
 
 ## Migrating between SpatiaLite and PostGIS
 

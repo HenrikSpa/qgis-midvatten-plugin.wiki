@@ -114,7 +114,7 @@ Automatic readings from a level logger, one row per `obsid` and `date_time`. `he
 
 `series_id` links the row to its [`w_logger_series`](#w_logger_series) row and is nullable by design, so rows inserted with plain SQL and no series keep working. `created_at` records when the row entered the database; plugin imports stamp one batch timestamp across the whole import, direct SQL inserts fall back to the column default.
 
-The `source` column of earlier schema versions no longer exists — see [Upgrading a 1.x database](Installation#upgrading-a-1x-database).
+The `source` column of earlier schema versions no longer exists — see [[Upgrading a 1.x database|Upgrading-a-1.x-database]].
 
 | Column | Type | Constraints | Description |
 |---|---|---|---|

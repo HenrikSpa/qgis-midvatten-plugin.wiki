@@ -2,6 +2,7 @@
 
 **Start here**
 * [[Installation]]
+* [[Upgrading-a-1.x-database]]
 * [[Getting-started]]
   * [1. Install and open the Settings dock](Getting-started#1-install-and-open-the-settings-dock)
   * [2. Create the tutorial database](Getting-started#2-create-the-tutorial-database)

@@ -45,6 +45,8 @@ Start with [[Installation]], then [[Getting-started]], which builds a project fr
 | ≥ 3.16 | 1.6.10 |
 | ≥ 3.4.5 | ≤ 1.6.9 |
 
+> **Coming from Midvatten 1.x?** Your database needs a one-time migration before 2.0.0 can use it: see [[Upgrading a 1.x database|Upgrading-a-1.x-database]].
+
 ## Get help
 
 Ask on [GIS StackExchange](http://gis.stackexchange.com/search?q=midvatten), or report a bug with screenshots and a description on the [issue tracker](https://github.com/henrikspa/qgis-midvatten-plugin/issues?state=open). Also see the [[FAQ]].

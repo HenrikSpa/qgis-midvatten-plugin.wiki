@@ -25,7 +25,7 @@ Related pages: [[Database-tables]] for every column, [[Database-views]] for the 
 
 ## Schema version
 
-This release creates and expects schema version **1.11.1**. The version is defined in `definitions/db_defs.py`; the plugin warns in the message bar when it opens a database older than that. To bring an existing database up to date, see [Upgrading a 1.x database](Installation#upgrading-a-1x-database).
+This release creates and expects schema version **1.11.1**. The version is defined in `definitions/db_defs.py`; the plugin warns in the message bar when it opens a database older than that. To bring an existing database up to date, see [[Upgrading a 1.x database|Upgrading-a-1.x-database]].
 
 | Schema version | Change |
 |---|---|

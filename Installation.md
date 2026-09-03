@@ -62,13 +62,7 @@ Upgrading through **Plugins ▸ Manage and Install Plugins…** replaces the plu
 
 ## Upgrading a 1.x database
 
-### SpatiaLite
-
-Run **Midvatten ▸ Export data from database ▸ Export to another spatialite database** with all features selected. The new file is created on schema 1.11.1, and the old `w_levels_logger.source` values become one `w_logger_series` row per obsid and source, described as `Upgraded from Midv 1.x`.
-
-### PostgreSQL/PostGIS
-
-Run `definitions/upgrade_postgresql_ai_test.sql` from the plugin folder once, as a database owner. It is idempotent, adds `w_logger_series`, the `series_id`/`created_at` columns, the `midv_to_instant()` function and the normalized unique indexes, and de-duplicates readings first. Read the WARNING at the top of the file before running it — it deletes duplicate rows on several tables.
+Moving a Midvatten 1.x database to this release is a one-time migration, and the plugin does not do it for you. SpatiaLite databases are migrated with [Export to another spatialite database](Export-data#export-to-another-spatialite-database), which writes a new file on the current schema, and PostgreSQL/PostGIS databases by running `definitions/upgrade_postgresql_ai_test.sql` once as the database owner — both paths are described step by step on [[Upgrading a 1.x database|Upgrading-a-1.x-database]].
 
 ## Qt6 / QGIS 4 notes
 
